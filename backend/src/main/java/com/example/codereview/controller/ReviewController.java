@@ -24,8 +24,15 @@ public class ReviewController {
     }
 
     @PostMapping
-    public ReviewTaskResponse createReviewTask(@RequestBody CreateReviewRequest request) {
-        return ReviewTaskResponse.from(reviewTaskService.createTask(request.prUrl()));
+    public ResponseEntity<?> createReviewTask(@RequestBody CreateReviewRequest request) {
+        if (request == null || request.prUrl() == null || request.prUrl().isBlank()) {
+            return ResponseEntity.badRequest()
+                    .body(new ErrorResponse("prUrl must not be blank"));
+        }
+
+        return ResponseEntity.ok(
+                ReviewTaskResponse.from(reviewTaskService.createTask(request.prUrl()))
+        );
     }
 
     @GetMapping("/{taskId}")

@@ -67,4 +67,18 @@ class ReviewControllerTest {
                 .andExpect(content().contentType("application/json"))
                 .andExpect(jsonPath("$.message").value("Review task not found"));
     }
+
+    @Test
+    void shouldRejectBlankPrUrlWhenCreatingReviewTask() throws Exception {
+        mockMvc.perform(post("/api/reviews")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "prUrl": "   "
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType("application/json"))
+                .andExpect(jsonPath("$.message").value("prUrl must not be blank"));
+    }
 }
