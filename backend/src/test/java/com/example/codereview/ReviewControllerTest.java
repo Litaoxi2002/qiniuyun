@@ -34,7 +34,7 @@ class ReviewControllerTest {
     @Test
     void shouldCreateReviewTask() throws Exception {
         when(gitHubPullRequestClient.fetchPullRequest("https://github.com/octocat/Hello-World/pull/1347"))
-                .thenReturn(samplePullRequestSummary());
+                .thenReturn(samplePullRequestSummaryWithFiles());
 
         mockMvc.perform(post("/api/reviews")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -51,13 +51,17 @@ class ReviewControllerTest {
                 .andExpect(jsonPath("$.pullRequest.owner").value("octocat"))
                 .andExpect(jsonPath("$.pullRequest.repo").value("Hello-World"))
                 .andExpect(jsonPath("$.pullRequest.number").value(1347))
-                .andExpect(jsonPath("$.pullRequest.title").value("Improve pull request coverage"));
+                .andExpect(jsonPath("$.pullRequest.title").value("Improve pull request coverage"))
+                .andExpect(jsonPath("$.pullRequest.changedFiles").value(2))
+                .andExpect(jsonPath("$.pullRequest.files[0].filename").value("backend/src/main/java/com/example/codereview/controller/ReviewController.java"))
+                .andExpect(jsonPath("$.pullRequest.files[0].status").value("modified"))
+                .andExpect(jsonPath("$.pullRequest.files[0].patch").value("@@ -28,6 +28,16 @@ public class ReviewController {"));
     }
 
     @Test
     void shouldReturnCreatedReviewTaskById() throws Exception {
         when(gitHubPullRequestClient.fetchPullRequest("https://github.com/octocat/Hello-World/pull/1347"))
-                .thenReturn(samplePullRequestSummary());
+                .thenReturn(samplePullRequestSummaryWithFiles());
 
         String response = mockMvc.perform(post("/api/reviews")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -81,7 +85,9 @@ class ReviewControllerTest {
                 .andExpect(jsonPath("$.status").value("PENDING"))
                 .andExpect(jsonPath("$.pullRequest.owner").value("octocat"))
                 .andExpect(jsonPath("$.pullRequest.repo").value("Hello-World"))
-                .andExpect(jsonPath("$.pullRequest.number").value(1347));
+                .andExpect(jsonPath("$.pullRequest.number").value(1347))
+                .andExpect(jsonPath("$.pullRequest.changedFiles").value(2))
+                .andExpect(jsonPath("$.pullRequest.files[1].filename").value("backend/src/test/java/com/example/codereview/ReviewControllerTest.java"));
     }
 
     @Test
@@ -203,7 +209,7 @@ class ReviewControllerTest {
                 .andExpect(jsonPath("$.errorMessage").value("GitHub API request failed due to a network error"));
     }
 
-    private GitHubPullRequestSummary samplePullRequestSummary() {
+    private GitHubPullRequestSummary samplePullRequestSummaryWithFiles() {
         return new GitHubPullRequestSummary(
                 "octocat",
                 "Hello-World",
@@ -213,7 +219,26 @@ class ReviewControllerTest {
                 "open",
                 "main",
                 "feature/review-task",
-                "https://github.com/octocat/Hello-World/pull/1347"
+                "https://github.com/octocat/Hello-World/pull/1347",
+                2,
+                java.util.List.of(
+                        new com.example.codereview.github.GitHubPullRequestFile(
+                                "backend/src/main/java/com/example/codereview/controller/ReviewController.java",
+                                "modified",
+                                10,
+                                0,
+                                10,
+                                "@@ -28,6 +28,16 @@ public class ReviewController {"
+                        ),
+                        new com.example.codereview.github.GitHubPullRequestFile(
+                                "backend/src/test/java/com/example/codereview/ReviewControllerTest.java",
+                                "modified",
+                                22,
+                                1,
+                                23,
+                                "@@ -100,6 +140,41 @@ class ReviewControllerTest {"
+                        )
+                )
         );
     }
 }
