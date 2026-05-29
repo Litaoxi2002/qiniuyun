@@ -59,10 +59,16 @@ defineProps<{
         </article>
         <article class="result-card result-card--wide">
           <span class="result-card__label">高风险问题</span>
-          <p>{{ task.reviewResult.highRiskIssues[0]?.title }}</p>
-          <p>{{ task.reviewResult.highRiskIssues[0]?.problem }}</p>
-          <p>{{ task.reviewResult.highRiskIssues[0]?.reason }}</p>
-          <p>{{ task.reviewResult.highRiskIssues[0]?.suggestion }}</p>
+          <div
+            v-for="issue in task.reviewResult.highRiskIssues"
+            :key="`${issue.filename}-${issue.title}`"
+            class="result-issue"
+          >
+            <p>{{ issue.title }}</p>
+            <p>{{ issue.problem }}</p>
+            <p>{{ issue.reason }}</p>
+            <p>{{ issue.suggestion }}</p>
+          </div>
         </article>
         <article class="result-card result-card--wide">
           <span class="result-card__label">影响文件</span>

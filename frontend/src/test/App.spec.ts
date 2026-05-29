@@ -60,10 +60,19 @@ describe('App', () => {
               problem: 'The API response shape changed in production code.',
               reason: 'The PR modifies controller logic and related tests, which can affect frontend parsing and existing integrations.',
               suggestion: 'Validate response compatibility and add assertions for the new fields in end-to-end flows.'
+            },
+            {
+              title: 'Additional regression scenario needs verification',
+              riskLevel: 'MEDIUM',
+              filename: 'backend/src/test/java/com/example/codereview/ReviewControllerTest.java',
+              problem: 'Test coverage changed alongside controller behavior.',
+              reason: 'The PR updates runtime code and related assertions, so stale test assumptions may hide edge cases.',
+              suggestion: 'Re-check the changed assertions against the latest API response and add missing negative-path coverage.'
             }
           ],
           affectedFiles: [
-            'backend/src/main/java/com/example/codereview/controller/ReviewController.java'
+            'backend/src/main/java/com/example/codereview/controller/ReviewController.java',
+            'backend/src/test/java/com/example/codereview/ReviewControllerTest.java'
           ],
           reviewComments: [
             {
@@ -106,6 +115,7 @@ describe('App', () => {
     expect(wrapper.text()).toContain('SUCCESS');
     expect(wrapper.text()).toContain('HIGH');
     expect(wrapper.text()).toContain('Controller contract change needs downstream verification');
+    expect(wrapper.text()).toContain('Additional regression scenario needs verification');
     expect(wrapper.text()).toContain('Please verify that clients consuming /api/reviews can handle the new response fields and nullable patch content.');
   });
 
@@ -141,11 +151,97 @@ describe('App', () => {
     expect(wrapper.text()).toContain('FAILED');
     expect(wrapper.text()).toContain('GitHub pull request not found');
   });
+
+  it('ignores stale polling responses from an older task', async () => {
+    let resolveFirstPoll!: (value: MockJsonResponse) => void;
+    const firstPollPromise = new Promise<MockJsonResponse>((resolve) => {
+      resolveFirstPoll = resolve;
+    });
+
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({
+        taskId: 'task-001',
+        prUrl: 'https://github.com/octocat/Hello-World/pull/1347',
+        status: 'PENDING',
+        pullRequest: null,
+        reviewResult: null,
+        errorMessage: null
+      }))
+      .mockReturnValueOnce(firstPollPromise)
+      .mockResolvedValueOnce(jsonResponse({
+        taskId: 'task-002',
+        prUrl: 'https://github.com/octocat/Hello-World/pull/9999',
+        status: 'FAILED',
+        pullRequest: null,
+        reviewResult: null,
+        errorMessage: 'GitHub pull request not found'
+      }));
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    const wrapper = mount(App, {
+      global: {
+        components: {
+          ElButton,
+          ElForm,
+          ElFormItem,
+          ElInput
+        }
+      }
+    });
+
+    await wrapper.get('input').setValue('https://github.com/octocat/Hello-World/pull/1347');
+    await wrapper.get('button').trigger('click');
+    await flushPromises();
+    await vi.runAllTimersAsync();
+    await flushPromises();
+
+    await wrapper.get('input').setValue('https://github.com/octocat/Hello-World/pull/9999');
+    await wrapper.get('button').trigger('click');
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('GitHub pull request not found');
+    expect(wrapper.text()).toContain('FAILED');
+
+    resolveFirstPoll(jsonResponse({
+      taskId: 'task-001',
+      prUrl: 'https://github.com/octocat/Hello-World/pull/1347',
+      status: 'SUCCESS',
+      pullRequest: {
+        owner: 'octocat',
+        repo: 'Hello-World',
+        number: 1347,
+        title: 'Improve pull request coverage',
+        author: 'monalisa',
+        state: 'open',
+        baseBranch: 'main',
+        headBranch: 'feature/review-task',
+        htmlUrl: 'https://github.com/octocat/Hello-World/pull/1347',
+        changedFiles: 1,
+        files: []
+      },
+      reviewResult: {
+        summary: 'stale result',
+        overallRiskLevel: 'HIGH',
+        highRiskIssues: [],
+        affectedFiles: [],
+        reviewComments: []
+      },
+      errorMessage: null
+    }));
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('GitHub pull request not found');
+    expect(wrapper.text()).not.toContain('Improve pull request coverage');
+    expect(wrapper.text()).not.toContain('stale result');
+  });
 });
 
-function jsonResponse(payload: unknown) {
+type MockJsonResponse = Pick<Response, 'ok' | 'json'>;
+
+function jsonResponse(payload: unknown): MockJsonResponse {
   return {
     ok: true,
     json: async () => payload
-  } satisfies Pick<Response, 'ok' | 'json'>;
+  };
 }

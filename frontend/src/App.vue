@@ -10,6 +10,7 @@ const task = ref<ReviewTaskResponse | null>(null);
 const submitting = ref(false);
 const polling = ref(false);
 const requestError = ref<string | null>(null);
+const activeTaskId = ref<string | null>(null);
 let pollTimer: ReturnType<typeof setTimeout> | null = null;
 
 const loading = computed(() => submitting.value || polling.value);
@@ -21,19 +22,23 @@ async function submitReviewTask() {
     return;
   }
 
-  clearPollTimer();
+  stopPolling();
   submitting.value = true;
   requestError.value = null;
 
   try {
     const createdTask = await createReviewTask(prUrl.value.trim());
     task.value = createdTask;
+    activeTaskId.value = createdTask.taskId;
 
     if (createdTask.status === 'PENDING' || createdTask.status === 'RUNNING') {
       schedulePoll(createdTask.taskId);
+    } else {
+      polling.value = false;
     }
   } catch (error) {
     task.value = null;
+    activeTaskId.value = null;
     requestError.value = toErrorMessage(error);
   } finally {
     submitting.value = false;
@@ -51,6 +56,11 @@ function schedulePoll(taskId: string) {
 async function refreshTask(taskId: string) {
   try {
     const latestTask = await getReviewTask(taskId);
+
+    if (activeTaskId.value !== taskId) {
+      return;
+    }
+
     task.value = latestTask;
 
     if (latestTask.status === 'PENDING' || latestTask.status === 'RUNNING') {
@@ -61,6 +71,10 @@ async function refreshTask(taskId: string) {
     polling.value = false;
     clearPollTimer();
   } catch (error) {
+    if (activeTaskId.value !== taskId) {
+      return;
+    }
+
     polling.value = false;
     clearPollTimer();
     requestError.value = toErrorMessage(error);
@@ -74,6 +88,11 @@ function clearPollTimer() {
   }
 }
 
+function stopPolling() {
+  polling.value = false;
+  clearPollTimer();
+}
+
 function toErrorMessage(error: unknown) {
   if (error instanceof Error && error.message) {
     return error.message;
@@ -83,7 +102,7 @@ function toErrorMessage(error: unknown) {
 }
 
 onBeforeUnmount(() => {
-  clearPollTimer();
+  stopPolling();
 });
 </script>
 
