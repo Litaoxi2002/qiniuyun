@@ -1,2 +1,4 @@
 backend/.m2/
 backend/target/
+frontend/dist/
+frontend/node_modules/
