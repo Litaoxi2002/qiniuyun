@@ -10,7 +10,7 @@
 
 ## 当前阶段说明
 
-当前仓库已完成第一阶段文档基础、前后端基础脚手架、ReviewTask 基础接口，以及 GitHub PR 基本信息、changed files 和 patch diff 的真实获取，采用的产品策略是：
+当前仓库已完成第一阶段文档基础、前后端基础脚手架、ReviewTask 基础接口，以及 GitHub PR 基本信息、changed files、patch diff 的真实获取和 Mock AI 结构化评审输出，采用的产品策略是：
 
 - GitHub PR 数据真实获取
 - AI 分析结果先使用 Mock 输出
@@ -21,8 +21,8 @@
 
 说明：
 
-- 当前分支已经具备可运行的后端服务、基础 ReviewTask 接口、GitHub PR 基本信息与变更文件 diff 获取能力，以及前端页面骨架。
-- AI Mock 结构化结果接入会在后续 PR 中补齐。
+- 当前分支已经具备可运行的后端服务、基础 ReviewTask 接口、GitHub PR 基本信息与变更文件 diff 获取能力、Mock AI 结构化结果输出，以及前端页面骨架。
+- 真实大模型 API 接入与前端结构化结果展示会在后续 PR 中补齐。
 
 ## 项目目标
 
@@ -123,13 +123,14 @@ qiniuyun/
 
 - GitHub 数据：真实获取
 - AI 结果：Mock 输出
+- 默认 Provider：`app.ai.provider=mock`
 
 ## 配置说明
 
 后续会通过配置文件或环境变量管理以下配置：
 
 - `GITHUB_TOKEN`
-- AI Provider 类型
+- `APP_AI_PROVIDER`
 - AI API Key
 - 模型地址
 - 数据库连接信息
@@ -139,6 +140,8 @@ qiniuyun/
 - 禁止在代码中硬编码 Token、API Key、数据库密码等敏感信息
 - 对公开仓库，允许无 `GITHUB_TOKEN` 访问
 - 如果配置了 `GITHUB_TOKEN`，则优先使用
+- 当前默认通过 `app.ai.provider=mock` 启用 `MockAiReviewService`
+- 后续新增 `RealAiReviewService` 后，可通过修改 `app.ai.provider` 切换实现
 
 ## 启动方式
 
@@ -163,6 +166,12 @@ qiniuyun/
   - 基本信息
   - `changedFiles`
   - 每个文件的 `filename`、`status`、`additions`、`deletions`、`changes`、`patch`
+- 当前 `POST /api/reviews`、`GET /api/reviews/{taskId}` 返回的评审结果已包含：
+  - `summary`
+  - `overallRiskLevel`
+  - `highRiskIssues`
+  - `affectedFiles`
+  - `reviewComments`
 - 前端安装依赖：
   - `cd frontend`
   - `corepack pnpm install`
@@ -234,3 +243,4 @@ qiniuyun/
 - 完成前端 Vue 3 + Vite + Element Plus 脚手架与页面骨架
 - 完成 GitHub PR URL 解析与 PR 基本信息真实获取
 - 完成 GitHub changed files 和 patch diff 真实获取
+- 完成 AI 抽象层与 `MockAiReviewService`，支持输出结构化 ReviewResult

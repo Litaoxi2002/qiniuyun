@@ -47,7 +47,7 @@ class ReviewControllerTest {
                 .andExpect(content().contentType("application/json"))
                 .andExpect(jsonPath("$.taskId").isString())
                 .andExpect(jsonPath("$.prUrl").value("https://github.com/octocat/Hello-World/pull/1347"))
-                .andExpect(jsonPath("$.status").value("PENDING"))
+                .andExpect(jsonPath("$.status").value("SUCCESS"))
                 .andExpect(jsonPath("$.pullRequest.owner").value("octocat"))
                 .andExpect(jsonPath("$.pullRequest.repo").value("Hello-World"))
                 .andExpect(jsonPath("$.pullRequest.number").value(1347))
@@ -55,7 +55,18 @@ class ReviewControllerTest {
                 .andExpect(jsonPath("$.pullRequest.changedFiles").value(2))
                 .andExpect(jsonPath("$.pullRequest.files[0].filename").value("backend/src/main/java/com/example/codereview/controller/ReviewController.java"))
                 .andExpect(jsonPath("$.pullRequest.files[0].status").value("modified"))
-                .andExpect(jsonPath("$.pullRequest.files[0].patch").value("@@ -28,6 +28,16 @@ public class ReviewController {"));
+                .andExpect(jsonPath("$.pullRequest.files[0].patch").value("@@ -28,6 +28,16 @@ public class ReviewController {"))
+                .andExpect(jsonPath("$.reviewResult.summary").value("PR \"Improve pull request coverage\" changes 2 files with 32 additions and 1 deletion."))
+                .andExpect(jsonPath("$.reviewResult.overallRiskLevel").value("HIGH"))
+                .andExpect(jsonPath("$.reviewResult.highRiskIssues[0].title").value("Controller contract change needs downstream verification"))
+                .andExpect(jsonPath("$.reviewResult.highRiskIssues[0].filename").value("backend/src/main/java/com/example/codereview/controller/ReviewController.java"))
+                .andExpect(jsonPath("$.reviewResult.highRiskIssues[0].problem").value("The API response shape changed in production code."))
+                .andExpect(jsonPath("$.reviewResult.highRiskIssues[0].reason").value("The PR modifies controller logic and related tests, which can affect frontend parsing and existing integrations."))
+                .andExpect(jsonPath("$.reviewResult.highRiskIssues[0].suggestion").value("Validate response compatibility and add assertions for the new fields in end-to-end flows."))
+                .andExpect(jsonPath("$.reviewResult.affectedFiles[0]").value("backend/src/main/java/com/example/codereview/controller/ReviewController.java"))
+                .andExpect(jsonPath("$.reviewResult.affectedFiles[1]").value("backend/src/test/java/com/example/codereview/ReviewControllerTest.java"))
+                .andExpect(jsonPath("$.reviewResult.reviewComments[0].filename").value("backend/src/main/java/com/example/codereview/controller/ReviewController.java"))
+                .andExpect(jsonPath("$.reviewResult.reviewComments[0].body").value("Please verify that clients consuming /api/reviews can handle the new response fields and nullable patch content."));
     }
 
     @Test
@@ -82,12 +93,14 @@ class ReviewControllerTest {
                 .andExpect(content().contentType("application/json"))
                 .andExpect(jsonPath("$.taskId").value(taskId))
                 .andExpect(jsonPath("$.prUrl").value("https://github.com/octocat/Hello-World/pull/1347"))
-                .andExpect(jsonPath("$.status").value("PENDING"))
+                .andExpect(jsonPath("$.status").value("SUCCESS"))
                 .andExpect(jsonPath("$.pullRequest.owner").value("octocat"))
                 .andExpect(jsonPath("$.pullRequest.repo").value("Hello-World"))
                 .andExpect(jsonPath("$.pullRequest.number").value(1347))
                 .andExpect(jsonPath("$.pullRequest.changedFiles").value(2))
-                .andExpect(jsonPath("$.pullRequest.files[1].filename").value("backend/src/test/java/com/example/codereview/ReviewControllerTest.java"));
+                .andExpect(jsonPath("$.pullRequest.files[1].filename").value("backend/src/test/java/com/example/codereview/ReviewControllerTest.java"))
+                .andExpect(jsonPath("$.reviewResult.summary").value("PR \"Improve pull request coverage\" changes 2 files with 32 additions and 1 deletion."))
+                .andExpect(jsonPath("$.reviewResult.overallRiskLevel").value("HIGH"));
     }
 
     @Test

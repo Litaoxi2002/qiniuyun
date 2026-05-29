@@ -1,5 +1,7 @@
 package com.example.codereview.service;
 
+import com.example.codereview.ai.AiReviewService;
+import com.example.codereview.ai.ReviewResult;
 import com.example.codereview.domain.ReviewTask;
 import com.example.codereview.domain.ReviewTaskStatus;
 import com.example.codereview.github.GitHubPullRequestClient;
@@ -19,10 +21,12 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 public class ReviewTaskService {
 
+    private final AiReviewService aiReviewService;
     private final GitHubPullRequestClient gitHubPullRequestClient;
     private final Map<String, ReviewTask> tasks = new ConcurrentHashMap<>();
 
-    public ReviewTaskService(GitHubPullRequestClient gitHubPullRequestClient) {
+    public ReviewTaskService(AiReviewService aiReviewService, GitHubPullRequestClient gitHubPullRequestClient) {
+        this.aiReviewService = aiReviewService;
         this.gitHubPullRequestClient = gitHubPullRequestClient;
     }
 
@@ -36,23 +40,14 @@ public class ReviewTaskService {
                 now,
                 now,
                 null,
+                null,
                 null
         );
         tasks.put(taskId, pendingTask);
 
+        GitHubPullRequestSummary pullRequestSummary;
         try {
-            GitHubPullRequestSummary pullRequestSummary = gitHubPullRequestClient.fetchPullRequest(prUrl);
-            ReviewTask reviewTask = new ReviewTask(
-                    taskId,
-                    prUrl,
-                    ReviewTaskStatus.PENDING,
-                    now,
-                    Instant.now(),
-                    pullRequestSummary,
-                    null
-            );
-            tasks.put(taskId, reviewTask);
-            return reviewTask;
+            pullRequestSummary = gitHubPullRequestClient.fetchPullRequest(prUrl);
         } catch (GitHubPullRequestNotFoundException
                  | GitHubPullRequestUnauthorizedException
                  | GitHubPullRequestForbiddenException
@@ -64,7 +59,39 @@ public class ReviewTaskService {
                     now,
                     Instant.now(),
                     null,
+                    null,
                     exception.getMessage()
+            );
+            tasks.put(taskId, failedTask);
+            return failedTask;
+        }
+
+        try {
+            ReviewResult reviewResult = aiReviewService.review(pullRequestSummary);
+            ReviewTask reviewTask = new ReviewTask(
+                    taskId,
+                    prUrl,
+                    ReviewTaskStatus.SUCCESS,
+                    now,
+                    Instant.now(),
+                    pullRequestSummary,
+                    reviewResult,
+                    null
+            );
+            tasks.put(taskId, reviewTask);
+            return reviewTask;
+        } catch (RuntimeException exception) {
+            ReviewTask failedTask = new ReviewTask(
+                    taskId,
+                    prUrl,
+                    ReviewTaskStatus.FAILED,
+                    now,
+                    Instant.now(),
+                    pullRequestSummary,
+                    null,
+                    exception.getMessage() == null || exception.getMessage().isBlank()
+                            ? "AI review generation failed"
+                            : exception.getMessage()
             );
             tasks.put(taskId, failedTask);
             return failedTask;
