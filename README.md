@@ -21,8 +21,8 @@
 
 说明：
 
-- 当前分支已经具备可运行的后端服务、基础 ReviewTask 接口、GitHub PR 基本信息与变更文件 diff 获取能力、Mock AI 结构化结果输出，以及前端页面骨架。
-- 真实大模型 API 接入与前端结构化结果展示会在后续 PR 中补齐。
+- 当前分支已经具备可运行的后端服务、基础 ReviewTask 接口、GitHub PR 基本信息与变更文件 diff 获取能力、Mock AI 结构化结果输出，以及前端真实接口联调能力。
+- 真实大模型 API 接入与前端展示层打磨会在后续 PR 中补齐。
 
 ## 项目目标
 
@@ -181,10 +181,14 @@ qiniuyun/
 - 前端启动：
   - `cd frontend`
   - `corepack pnpm dev`
+- 当前前端已支持：
+  - 提交 GitHub PR 链接创建任务
+  - 根据任务状态展示加载中、成功和失败结果
+  - 展示 PR 概要、总体风险、高风险问题、影响文件和可复制 Review 评论
 
 后续计划中的启动方式：
 
-- 前后端联调和真实接口接入
+- 前端展示层打磨和演示流程优化
 
 ## 第三方依赖与框架说明
 
@@ -244,3 +248,4 @@ qiniuyun/
 - 完成 GitHub PR URL 解析与 PR 基本信息真实获取
 - 完成 GitHub changed files 和 patch diff 真实获取
 - 完成 AI 抽象层与 `MockAiReviewService`，支持输出结构化 ReviewResult
+- 完成前端与后端真实接口联调，打通提交与结果展示主流程
