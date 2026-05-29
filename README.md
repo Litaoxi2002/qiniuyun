@@ -188,9 +188,9 @@ qiniuyun/
 
 详细计划见：
 
-- [设计文档](C:/Users/lihuzhi/Documents/qiniuyun/docs/superpowers/specs/2026-05-29-ai-pr-review-assistant-design.md)
-- [首批 PR 计划](C:/Users/lihuzhi/Documents/qiniuyun/docs/project/2026-05-29-first-batch-pr-plan.md)
-- [实施计划](C:/Users/lihuzhi/Documents/qiniuyun/docs/superpowers/plans/2026-05-29-phase1-foundation-plan.md)
+- [设计文档](docs/superpowers/specs/2026-05-29-ai-pr-review-assistant-design.md)
+- [首批 PR 计划](docs/project/2026-05-29-first-batch-pr-plan.md)
+- [实施计划](docs/superpowers/plans/2026-05-29-phase1-foundation-plan.md)
 
 ## 开发记录
 
