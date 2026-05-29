@@ -8,14 +8,16 @@ public record ReviewTaskResponse(
         String taskId,
         String prUrl,
         ReviewTaskStatus status,
-        GitHubPullRequestSummary pullRequest
+        GitHubPullRequestSummary pullRequest,
+        String errorMessage
 ) {
     public static ReviewTaskResponse from(ReviewTask reviewTask) {
         return new ReviewTaskResponse(
                 reviewTask.taskId(),
                 reviewTask.prUrl(),
                 reviewTask.status(),
-                reviewTask.pullRequest()
+                reviewTask.pullRequest(),
+                reviewTask.errorMessage()
         );
     }
 }

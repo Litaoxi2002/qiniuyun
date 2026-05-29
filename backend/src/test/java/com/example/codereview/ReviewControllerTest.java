@@ -1,8 +1,11 @@
 package com.example.codereview;
 
 import com.example.codereview.github.GitHubPullRequestClient;
+import com.example.codereview.github.GitHubPullRequestForbiddenException;
+import com.example.codereview.github.GitHubPullRequestNetworkException;
 import com.example.codereview.github.GitHubPullRequestNotFoundException;
 import com.example.codereview.github.GitHubPullRequestSummary;
+import com.example.codereview.github.GitHubPullRequestUnauthorizedException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -125,16 +128,79 @@ class ReviewControllerTest {
         when(gitHubPullRequestClient.fetchPullRequest("https://github.com/octocat/Hello-World/pull/9999"))
                 .thenThrow(new GitHubPullRequestNotFoundException("GitHub pull request not found"));
 
-        mockMvc.perform(post("/api/reviews")
+        String response = mockMvc.perform(post("/api/reviews")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
                                   "prUrl": "https://github.com/octocat/Hello-World/pull/9999"
                                 }
                                 """))
-                .andExpect(status().isNotFound())
+                .andExpect(status().isOk())
                 .andExpect(content().contentType("application/json"))
-                .andExpect(jsonPath("$.message").value("GitHub pull request not found"));
+                .andExpect(jsonPath("$.status").value("FAILED"))
+                .andExpect(jsonPath("$.errorMessage").value("GitHub pull request not found"))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        String taskId = response.replaceAll(".*\"taskId\":\"([^\"]+)\".*", "$1");
+
+        mockMvc.perform(get("/api/reviews/{taskId}", taskId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.taskId").value(taskId))
+                .andExpect(jsonPath("$.status").value("FAILED"))
+                .andExpect(jsonPath("$.errorMessage").value("GitHub pull request not found"));
+    }
+
+    @Test
+    void shouldReturnFailedTaskWhenGitHubTokenIsInvalid() throws Exception {
+        when(gitHubPullRequestClient.fetchPullRequest("https://github.com/octocat/Hello-World/pull/1347"))
+                .thenThrow(new GitHubPullRequestUnauthorizedException("GitHub token is invalid or missing required access"));
+
+        mockMvc.perform(post("/api/reviews")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "prUrl": "https://github.com/octocat/Hello-World/pull/1347"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("FAILED"))
+                .andExpect(jsonPath("$.errorMessage").value("GitHub token is invalid or missing required access"));
+    }
+
+    @Test
+    void shouldReturnFailedTaskWhenGitHubAccessIsForbidden() throws Exception {
+        when(gitHubPullRequestClient.fetchPullRequest("https://github.com/octocat/Hello-World/pull/1347"))
+                .thenThrow(new GitHubPullRequestForbiddenException("GitHub API access was forbidden or rate limited"));
+
+        mockMvc.perform(post("/api/reviews")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "prUrl": "https://github.com/octocat/Hello-World/pull/1347"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("FAILED"))
+                .andExpect(jsonPath("$.errorMessage").value("GitHub API access was forbidden or rate limited"));
+    }
+
+    @Test
+    void shouldReturnFailedTaskWhenGitHubApiIsUnavailable() throws Exception {
+        when(gitHubPullRequestClient.fetchPullRequest("https://github.com/octocat/Hello-World/pull/1347"))
+                .thenThrow(new GitHubPullRequestNetworkException("GitHub API request failed due to a network error"));
+
+        mockMvc.perform(post("/api/reviews")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "prUrl": "https://github.com/octocat/Hello-World/pull/1347"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("FAILED"))
+                .andExpect(jsonPath("$.errorMessage").value("GitHub API request failed due to a network error"));
     }
 
     private GitHubPullRequestSummary samplePullRequestSummary() {

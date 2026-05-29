@@ -10,6 +10,7 @@ public record ReviewTask(
         ReviewTaskStatus status,
         Instant createdAt,
         Instant updatedAt,
-        GitHubPullRequestSummary pullRequest
+        GitHubPullRequestSummary pullRequest,
+        String errorMessage
 ) {
 }

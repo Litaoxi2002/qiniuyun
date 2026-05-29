@@ -5,8 +5,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.client.ResourceAccessException;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -69,15 +69,22 @@ public class GitHubPullRequestClient {
                     response.htmlUrl()
             );
         } catch (RestClientResponseException exception) {
-            if (exception.getStatusCode().value() == 404) {
+            int statusCode = exception.getStatusCode().value();
+            if (statusCode == 401) {
+                throw new GitHubPullRequestUnauthorizedException("GitHub token is invalid or missing required access");
+            }
+            if (statusCode == 403) {
+                throw new GitHubPullRequestForbiddenException("GitHub API access was forbidden or rate limited");
+            }
+            if (statusCode == 404) {
                 throw new GitHubPullRequestNotFoundException("GitHub pull request not found");
             }
 
             throw new GitHubPullRequestApiException(
-                    "GitHub API request failed with status " + exception.getStatusCode().value()
+                    "GitHub API request failed with status " + statusCode
             );
-        } catch (RestClientException exception) {
-            throw new GitHubPullRequestApiException("GitHub API request failed");
+        } catch (ResourceAccessException exception) {
+            throw new GitHubPullRequestNetworkException("GitHub API request failed due to a network error");
         }
     }
 
