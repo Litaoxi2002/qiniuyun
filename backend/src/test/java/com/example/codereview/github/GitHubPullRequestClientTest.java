@@ -54,6 +54,31 @@ class GitHubPullRequestClientTest {
                           }
                         }
                         """, MediaType.APPLICATION_JSON));
+        mockServer.expect(requestTo("https://api.github.com/repos/octocat/Hello-World/pulls/1347/files?per_page=100&page=1"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess("""
+                        [
+                          {
+                            "filename": "backend/src/main/java/com/example/codereview/controller/ReviewController.java",
+                            "status": "modified",
+                            "additions": 10,
+                            "deletions": 0,
+                            "changes": 10,
+                            "patch": "@@ -28,6 +28,16 @@ public class ReviewController {"
+                          },
+                          {
+                            "filename": "backend/src/test/java/com/example/codereview/ReviewControllerTest.java",
+                            "status": "modified",
+                            "additions": 22,
+                            "deletions": 1,
+                            "changes": 23,
+                            "patch": "@@ -100,6 +140,41 @@ class ReviewControllerTest {"
+                          }
+                        ]
+                        """, MediaType.APPLICATION_JSON));
+        mockServer.expect(requestTo("https://api.github.com/repos/octocat/Hello-World/pulls/1347/files?per_page=100&page=2"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
 
         GitHubPullRequestSummary summary = gitHubPullRequestClient.fetchPullRequest(
                 "https://github.com/octocat/Hello-World/pull/1347"
@@ -67,6 +92,12 @@ class GitHubPullRequestClientTest {
         assertThat(summary.baseBranch()).isEqualTo("main");
         assertThat(summary.headBranch()).isEqualTo("feature/review-task");
         assertThat(summary.htmlUrl()).isEqualTo("https://github.com/octocat/Hello-World/pull/1347");
+        assertThat(summary.changedFiles()).isEqualTo(2);
+        assertThat(summary.files()).hasSize(2);
+        assertThat(summary.files().get(0).filename())
+                .isEqualTo("backend/src/main/java/com/example/codereview/controller/ReviewController.java");
+        assertThat(summary.files().get(0).patch())
+                .isEqualTo("@@ -28,6 +28,16 @@ public class ReviewController {");
 
         mockServer.verify();
     }

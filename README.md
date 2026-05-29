@@ -10,7 +10,7 @@
 
 ## 当前阶段说明
 
-当前仓库已完成第一阶段文档基础、前后端基础脚手架、ReviewTask 基础接口和 GitHub PR 基本信息获取，采用的产品策略是：
+当前仓库已完成第一阶段文档基础、前后端基础脚手架、ReviewTask 基础接口，以及 GitHub PR 基本信息、changed files 和 patch diff 的真实获取，采用的产品策略是：
 
 - GitHub PR 数据真实获取
 - AI 分析结果先使用 Mock 输出
@@ -21,8 +21,8 @@
 
 说明：
 
-- 当前分支已经具备可运行的后端服务、基础 ReviewTask 接口、GitHub PR 基本信息获取能力和前端页面骨架。
-- GitHub changed files / patch diff 获取与 AI Mock 结构化结果接入会在后续 PR 中补齐。
+- 当前分支已经具备可运行的后端服务、基础 ReviewTask 接口、GitHub PR 基本信息与变更文件 diff 获取能力，以及前端页面骨架。
+- AI Mock 结构化结果接入会在后续 PR 中补齐。
 
 ## 项目目标
 
@@ -159,6 +159,10 @@ qiniuyun/
   - `GET /api/health`
   - `POST /api/reviews`
   - `GET /api/reviews/{taskId}`
+- 当前 `POST /api/reviews`、`GET /api/reviews/{taskId}` 返回的 PR 数据已包含：
+  - 基本信息
+  - `changedFiles`
+  - 每个文件的 `filename`、`status`、`additions`、`deletions`、`changes`、`patch`
 - 前端安装依赖：
   - `cd frontend`
   - `corepack pnpm install`
@@ -229,3 +233,4 @@ qiniuyun/
 - 完成 `ReviewTask` 内存模型和 `POST /api/reviews`、`GET /api/reviews/{taskId}` 基础接口
 - 完成前端 Vue 3 + Vite + Element Plus 脚手架与页面骨架
 - 完成 GitHub PR URL 解析与 PR 基本信息真实获取
+- 完成 GitHub changed files 和 patch diff 真实获取

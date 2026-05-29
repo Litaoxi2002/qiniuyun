@@ -1,5 +1,7 @@
 package com.example.codereview.github;
 
+import java.util.List;
+
 public record GitHubPullRequestSummary(
         String owner,
         String repo,
@@ -9,6 +11,8 @@ public record GitHubPullRequestSummary(
         String state,
         String baseBranch,
         String headBranch,
-        String htmlUrl
+        String htmlUrl,
+        int changedFiles,
+        List<GitHubPullRequestFile> files
 ) {
 }
