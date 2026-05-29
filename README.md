@@ -142,12 +142,20 @@ qiniuyun/
 
 当前状态：
 
-- 仓库尚未合入后端和前端脚手架
-- 本节将在后续基础设施 PR 合并后补齐
+- 后端 Spring Boot 基础脚手架已完成
+- 前端脚手架尚未合入
 
-计划中的启动方式：
+当前可用启动方式：
 
-- 后端：`backend/` 下使用 Maven 启动 Spring Boot 服务
+- 后端测试：
+  - `cd backend`
+  - `mvn "-Dmaven.repo.local=.m2/repository" test`
+- 后端启动：
+  - `cd backend`
+  - `mvn "-Dmaven.repo.local=.m2/repository" spring-boot:run`
+
+后续计划中的启动方式：
+
 - 前端：`frontend/` 下使用 Vite 启动开发服务器
 
 ## 第三方依赖与框架说明
@@ -200,3 +208,4 @@ qiniuyun/
 - 确定第一阶段采用“真实 GitHub 数据 + Mock AI 分析”策略
 - 完成项目结构、核心数据模型、接口边界和阶段目标设计
 - 产出设计文档、README 初稿、AGENTS 约束和首批 PR 计划
+- 完成后端 Spring Boot 脚手架和 `/api/health` 健康检查接口
