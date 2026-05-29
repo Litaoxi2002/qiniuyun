@@ -10,7 +10,7 @@
 
 ## 当前阶段说明
 
-当前仓库已完成第一阶段文档基础和后端基础脚手架，采用的产品策略是：
+当前仓库已完成第一阶段文档基础、后端基础脚手架和 ReviewTask 基础接口，采用的产品策略是：
 
 - GitHub PR 数据真实获取
 - AI 分析结果先使用 Mock 输出
@@ -21,7 +21,7 @@
 
 说明：
 
-- 当前分支已经具备可运行的后端服务。
+- 当前分支已经具备可运行的后端服务和基础 ReviewTask 接口。
 - 前端脚手架尚未合入，完整演示页面会在后续 PR 中补齐。
 
 ## 项目目标
@@ -153,6 +153,10 @@ qiniuyun/
 - 后端启动：
   - `cd backend`
   - `mvn "-Dmaven.repo.local=.m2/repository" spring-boot:run`
+- 当前已提供的后端接口：
+  - `GET /api/health`
+  - `POST /api/reviews`
+  - `GET /api/reviews/{taskId}`
 
 后续计划中的启动方式：
 
@@ -209,3 +213,4 @@ qiniuyun/
 - 完成项目结构、核心数据模型、接口边界和阶段目标设计
 - 产出设计文档、README 初稿、AGENTS 约束和首批 PR 计划
 - 完成后端 Spring Boot 脚手架和 `/api/health` 健康检查接口
+- 完成 `ReviewTask` 内存模型和 `POST /api/reviews`、`GET /api/reviews/{taskId}` 基础接口
