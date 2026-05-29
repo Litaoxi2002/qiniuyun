@@ -10,7 +10,7 @@
 
 ## 当前阶段说明
 
-当前仓库处于第一阶段规划与文档建设阶段，采用的产品策略是：
+当前仓库已完成第一阶段文档基础和后端基础脚手架，采用的产品策略是：
 
 - GitHub PR 数据真实获取
 - AI 分析结果先使用 Mock 输出
@@ -21,8 +21,8 @@
 
 说明：
 
-- 当前主分支尚未合入前后端脚手架，因此暂时没有可直接运行的业务服务。
-- 启动命令会在后续“后端脚手架 PR”和“前端脚手架 PR”合并后补充到本 README。
+- 当前分支已经具备可运行的后端服务。
+- 前端脚手架尚未合入，完整演示页面会在后续 PR 中补齐。
 
 ## 项目目标
 
@@ -196,9 +196,9 @@ qiniuyun/
 
 详细计划见：
 
-- [设计文档](C:/Users/lihuzhi/Documents/qiniuyun/docs/superpowers/specs/2026-05-29-ai-pr-review-assistant-design.md)
-- [首批 PR 计划](C:/Users/lihuzhi/Documents/qiniuyun/docs/project/2026-05-29-first-batch-pr-plan.md)
-- [实施计划](C:/Users/lihuzhi/Documents/qiniuyun/docs/superpowers/plans/2026-05-29-phase1-foundation-plan.md)
+- [设计文档](docs/superpowers/specs/2026-05-29-ai-pr-review-assistant-design.md)
+- [首批 PR 计划](docs/project/2026-05-29-first-batch-pr-plan.md)
+- [实施计划](docs/superpowers/plans/2026-05-29-phase1-foundation-plan.md)
 
 ## 开发记录
 
