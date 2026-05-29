@@ -71,6 +71,8 @@
 - Vue 3
 - Vite
 - Element Plus
+- Vitest
+- Vue Test Utils
 
 ### 集成与平台
 
@@ -143,7 +145,7 @@ qiniuyun/
 当前状态：
 
 - 后端 Spring Boot 基础脚手架已完成
-- 前端脚手架尚未合入
+- 前端 Vue 3 + Vite 基础页面壳已完成
 
 当前可用启动方式：
 
@@ -153,10 +155,19 @@ qiniuyun/
 - 后端启动：
   - `cd backend`
   - `mvn "-Dmaven.repo.local=.m2/repository" spring-boot:run`
+- 前端安装依赖：
+  - `cd frontend`
+  - `corepack pnpm install`
+- 前端测试：
+  - `cd frontend`
+  - `corepack pnpm test`
+- 前端启动：
+  - `cd frontend`
+  - `corepack pnpm dev`
 
 后续计划中的启动方式：
 
-- 前端：`frontend/` 下使用 Vite 启动开发服务器
+- 前后端联调和真实接口接入
 
 ## 第三方依赖与框架说明
 
@@ -167,6 +178,8 @@ qiniuyun/
 - Vue 3
 - Vite
 - Element Plus
+- Vitest
+- Vue Test Utils
 - GitHub REST API
 
 后续如果新增：
@@ -209,3 +222,4 @@ qiniuyun/
 - 完成项目结构、核心数据模型、接口边界和阶段目标设计
 - 产出设计文档、README 初稿、AGENTS 约束和首批 PR 计划
 - 完成后端 Spring Boot 脚手架和 `/api/health` 健康检查接口
+- 完成前端 Vue 3 + Vite + Element Plus 脚手架与页面骨架
