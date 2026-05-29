@@ -1,5 +1,7 @@
 package com.example.codereview.domain;
 
+import com.example.codereview.github.GitHubPullRequestSummary;
+
 import java.time.Instant;
 
 public record ReviewTask(
@@ -7,6 +9,8 @@ public record ReviewTask(
         String prUrl,
         ReviewTaskStatus status,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        GitHubPullRequestSummary pullRequest,
+        String errorMessage
 ) {
 }

@@ -30,9 +30,14 @@ public class ReviewController {
                     .body(new ErrorResponse("prUrl must not be blank"));
         }
 
-        return ResponseEntity.ok(
-                ReviewTaskResponse.from(reviewTaskService.createTask(request.prUrl()))
-        );
+        try {
+            return ResponseEntity.ok(
+                    ReviewTaskResponse.from(reviewTaskService.createTask(request.prUrl()))
+            );
+        } catch (IllegalArgumentException exception) {
+            return ResponseEntity.badRequest()
+                    .body(new ErrorResponse(exception.getMessage()));
+        }
     }
 
     @GetMapping("/{taskId}")
