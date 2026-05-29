@@ -1,88 +1,88 @@
-# AI PR Review Assistant Design
+# AI PR Review 助手设计文档
 
-## 1. Background
+## 1. 项目背景
 
-This project targets a competition problem: build an AI-powered code review assistant for GitHub Pull Requests.
+本项目面向比赛题目“AI PR Review 助手”。
 
-The product goal is to accept a GitHub PR URL, fetch PR metadata and file diffs, analyze the changes through an AI review layer, and present a structured review result to the user.
+产品目标是：用户输入 GitHub Pull Request 链接后，系统自动获取 PR 基本信息与代码变更，经过 AI Review 分析层处理后，输出结构化的代码评审结果，并在前端页面中展示。
 
-Competition constraints shape the implementation strategy:
+比赛要求直接影响实现策略：
 
-- Development must proceed through continuous small PRs rather than a single final dump.
-- Each PR should focus on one small concern.
-- The main branch must remain runnable after each merge.
-- The repository README must document project background, functionality, stack, startup, dependencies, and development history.
-- Third-party libraries, frameworks, UI components, and model APIs must be disclosed in README.
+- 必须通过持续、小步的 PR 方式开发，不能最后一次性提交全部代码。
+- 每个 PR 只聚焦一个小功能或一个明确改动点。
+- 每次 PR 合并后，主分支都必须保持可运行状态。
+- `README` 必须说明项目背景、功能、技术栈、启动方式、第三方依赖和开发记录。
+- 使用的第三方库、框架、UI 组件或模型 API 都必须在 `README` 中说明。
 
-## 2. Phase 1 Scope
+## 2. 第一阶段范围
 
-Phase 1 is intentionally limited to a real GitHub data pipeline plus a mocked AI analysis layer.
+第一阶段采用“真实 GitHub 数据接入 + Mock AI 评审输出”的策略。
 
-Included in Phase 1:
+第一阶段包含：
 
-- Parse GitHub Pull Request URLs
-- Create a review task
-- Fetch PR metadata from GitHub
-- Fetch changed files and patch diff from GitHub
-- Generate a structured review result through `AiReviewService`
-- Use `MockAiReviewService` as the Phase 1 implementation
-- Display PR overview, changed files, and structured review output in the frontend
+- 解析 GitHub Pull Request 链接
+- 创建 Review 任务
+- 从 GitHub 获取 PR 基本信息
+- 从 GitHub 获取 changed files 和 patch diff
+- 通过 `AiReviewService` 生成结构化 Review 结果
+- 第一阶段使用 `MockAiReviewService`
+- 前端展示 PR 概览、变更文件和结构化评审结果
 
-Explicitly excluded from Phase 1:
+第一阶段明确不做：
 
-- Real LLM or model API integration
-- GitHub review comment write-back
-- Complex diff chunking algorithms
-- Multi-platform support such as Gitee or GitLab
+- 接入真实大模型或模型 API
+- 将 Review 评论回写到 GitHub
+- 实现复杂的 diff 分块算法
+- 支持 Gitee、GitLab 等多代码托管平台
 
-## 3. Product Direction
+## 3. 产品方向
 
-The project should optimize for structured AI review presentation rather than generic chat output.
+本项目的第一阶段不追求“模型回答像聊天机器人”，而是追求“AI Review 结果更像真实可用的代码评审输出”。
 
-Phase 1 product value is:
+第一阶段产品价值定义为：
 
-> Input a GitHub PR URL and return a structured risk-oriented review result that highlights high-risk issues, impacted files, explanation, and actionable suggestions.
+> 输入一个 GitHub PR 链接，系统返回结构化、风险优先的评审结果，重点展示高风险问题、影响文件、原因说明和修改建议。
 
-The first innovation focus is not “more model power”, but “more usable review output”. The UI and API should therefore prioritize:
+前端与接口应重点围绕以下信息设计：
 
-- PR summary
-- Overall risk level
-- High-risk issue list
-- Affected files
-- Root cause / reason
-- Suggested fix
-- Copyable review comments
+- PR 总结
+- 总体风险等级
+- 高风险问题列表
+- 影响文件
+- 问题原因
+- 修改建议
+- 可复制 Review 评论
 
-## 4. Architecture Decision
+## 4. 架构决策
 
-Three implementation shapes were considered:
+本项目评估过三种实现方式：
 
-1. Synchronous end-to-end request
-2. Asynchronous task-driven workflow
-3. Frontend-orchestrated weak-state workflow
+1. 同步直出型：一次请求内完成全部处理并直接返回结果
+2. 异步任务型：先创建任务，再异步执行 GitHub 获取与 AI 分析
+3. 前端拼装型：前端分别请求多个接口后自行组织状态
 
-The recommended option is the asynchronous task-driven workflow because it better supports:
+推荐方案是“异步任务型”，原因如下：
 
-- Clear task lifecycle states
-- Future replacement of mock AI with real model calls
-- Better timeout, retry, and failure handling
-- Stronger “engineering quality” impression for competition judging
+- 更适合管理任务状态
+- 更方便后续从 Mock AI 平滑切换到真实模型
+- 更容易处理超时、失败、重试等情况
+- 更符合比赛对“开发过程与质量”的评分偏好
 
-Main flow:
+主流程如下：
 
-1. User submits a GitHub PR URL
-2. Backend creates a `ReviewTask`
-3. Backend processes the task asynchronously
-4. Backend fetches PR metadata and file diffs from GitHub
-5. Backend calls `AiReviewService`
-6. `MockAiReviewService` returns a stable structured review JSON
-7. Frontend polls task status and renders the result
+1. 用户提交 GitHub PR 链接
+2. 后端创建 `ReviewTask`
+3. 后端异步执行任务
+4. 后端从 GitHub 获取 PR 信息和文件 diff
+5. 后端调用 `AiReviewService`
+6. `MockAiReviewService` 返回稳定的结构化 Review JSON
+7. 前端轮询任务状态并展示结果
 
-## 5. Repository Structure
+## 5. 仓库结构
 
-The project should use a single repository (monorepo) to reduce coordination cost and make the development trail easier for judges to inspect.
+推荐使用单仓库（monorepo）方式，降低开发门槛，也方便评委查看完整开发过程。
 
-Recommended top-level structure:
+推荐目录结构如下：
 
 ```text
 qiniuyun/
@@ -96,76 +96,76 @@ qiniuyun/
   .gitignore
 ```
 
-Rationale:
+选择单仓库的原因：
 
-- One repository lowers the learning cost for a less experienced team
-- Frontend, backend, docs, and PR history stay in one place
-- Continuous small PRs are easier to review and explain
-- README and development records can directly reference both apps
+- 前端、后端、文档、开发记录都集中在一个仓库中
+- 更适合经验较少的开发者管理项目
+- 更方便持续提交小 PR
+- 更便于 README 和开发记录直接关联前后端实现
 
-## 6. Backend Structure
+## 6. 后端结构
 
-Backend stack:
+后端技术栈：
 
 - Java 17
 - Spring Boot 3.x
 - Maven
 - MySQL
-- Redis optional, not required in Phase 1
+- Redis 可选，第一阶段不是必需项
 
-Recommended package structure under `backend/src/main/java/...`:
+推荐在 `backend/src/main/java/...` 下采用如下分层：
 
-- `controller/`: create review task, query task detail/status
-- `service/`: orchestrate the review workflow
-- `github/`: PR URL parsing, GitHub API client, DTO mapping
-- `ai/`: `AiReviewService`, `MockAiReviewService`, later `RealAiReviewService`
-- `domain/`: core models such as `ReviewTask`, `PullRequestSnapshot`, `ReviewResult`
-- `dto/`: API request/response models
-- `common/`: unified response format, exceptions, error codes
-- `config/`: GitHub token, AI provider, and environment-backed settings
+- `controller/`：处理创建 Review 任务、查询任务详情/状态接口
+- `service/`：编排 Review 主流程
+- `github/`：PR URL 解析、GitHub API 调用、数据映射
+- `ai/`：`AiReviewService`、`MockAiReviewService`、后续 `RealAiReviewService`
+- `domain/`：核心领域模型，如 `ReviewTask`、`PullRequestSnapshot`、`ReviewResult`
+- `dto/`：接口输入输出模型
+- `common/`：统一响应、异常、错误码
+- `config/`：GitHub Token、AI provider、环境配置
 
-This structure keeps orchestration, external integrations, and core models separated enough for future extension without introducing heavy complexity in Phase 1.
+这套结构足够清晰，同时不会在第一阶段引入过重的复杂度。
 
-## 7. Frontend Structure
+## 7. 前端结构
 
-Frontend stack:
+前端技术栈：
 
 - Vue 3
 - Vite
 - Element Plus
 
-Recommended structure:
+推荐结构如下：
 
-- `views/`: PR submission page, review result page
-- `components/`: PR summary card, risk overview, high-risk issue list, changed file list, copyable review comments panel
-- `api/`: backend request wrappers
-- `types/`: structured review result typings
+- `views/`：PR 提交页、Review 结果页
+- `components/`：PR 概览卡片、风险总览卡片、高风险问题列表、影响文件列表、可复制 Review 评论面板
+- `api/`：后端接口请求封装
+- `types/`：结构化 Review 结果类型定义
 
-The UI should optimize for clear review output instead of generic dashboard density. Judges should be able to understand the result in a few seconds.
+第一阶段前端应突出“结果清晰可读”，让评委在几秒内看懂系统价值。
 
-## 8. Core Domain Model
+## 8. 核心数据模型
 
-Phase 1 should stabilize three core data shapes before any deeper persistence design.
+第一阶段先稳定三类核心数据，不急于上复杂数据库设计。
 
 ### 8.1 ReviewTask
 
-Represents one review request.
+表示一次评审任务。
 
-Suggested fields:
+建议字段：
 
 - `id`
 - `prUrl`
-- `platform` with Phase 1 fixed to `GITHUB`
-- `status`: `PENDING`, `RUNNING`, `SUCCESS`, `FAILED`
+- `platform`，第一阶段固定为 `GITHUB`
+- `status`：`PENDING`、`RUNNING`、`SUCCESS`、`FAILED`
 - `errorMessage`
 - `createdAt`
 - `updatedAt`
 
 ### 8.2 PullRequestSnapshot
 
-Represents the PR data fetched from GitHub.
+表示从 GitHub 拉取到的 PR 快照。
 
-Suggested fields:
+建议字段：
 
 - `owner`
 - `repo`
@@ -179,7 +179,7 @@ Suggested fields:
 - `changedFiles`
 - `files[]`
 
-Each `files[]` item should include:
+其中 `files[]` 每项包含：
 
 - `filename`
 - `status`
@@ -190,17 +190,17 @@ Each `files[]` item should include:
 
 ### 8.3 ReviewResult
 
-Represents AI-generated output and must be returned in a structured form even when mocked.
+表示 AI 评审结果。即使第一阶段使用 Mock，也必须保持结构化。
 
-Suggested fields:
+建议字段：
 
 - `summary`
-- `overallRiskLevel`: `HIGH`, `MEDIUM`, `LOW`
+- `overallRiskLevel`：`HIGH`、`MEDIUM`、`LOW`
 - `highRiskIssues[]`
 - `reviewComments[]`
 - `affectedFiles[]`
 
-Each `highRiskIssues[]` item should include:
+其中 `highRiskIssues[]` 每项建议包含：
 
 - `title`
 - `riskLevel`
@@ -209,215 +209,216 @@ Each `highRiskIssues[]` item should include:
 - `reason`
 - `suggestion`
 
-`reviewComments[]` exists specifically to support copyable review output in the UI.
+`reviewComments[]` 用于前端提供“可复制 Review 评论”能力。
 
-## 9. API Design
+## 9. 接口设计
 
-Phase 1 APIs should stay minimal.
+第一阶段接口保持最小闭环即可。
 
-### 9.1 Create Review Task
+### 9.1 创建 Review 任务
 
 `POST /api/reviews`
 
-Request:
+请求参数：
 
 - `prUrl`
 
-Response:
+返回内容：
 
 - `taskId`
 - `status`
 
-### 9.2 Query Review Task Detail
+### 9.2 查询 Review 任务详情
 
 `GET /api/reviews/{taskId}`
 
-Response should include:
+返回内容应包括：
 
-- task metadata and status
-- PR basic information
-- changed file list
-- structured review result when available
-- failure message when applicable
+- 任务基本信息和状态
+- PR 基本信息
+- 变更文件列表
+- 结构化 Review 结果（如已生成）
+- 失败原因（如任务失败）
 
-### 9.3 Optional Status Endpoint
+### 9.3 可选状态接口
 
 `GET /api/reviews/{taskId}/status`
 
-This endpoint is optional in Phase 1. It can be omitted if the detail endpoint already carries enough status information for polling.
+该接口在第一阶段可选。如果详情接口已能满足轮询需求，可以暂不单独拆分。
 
-## 10. AI Abstraction
+## 10. AI 抽象层设计
 
-Mock output must not be hardcoded inline inside controller or orchestration logic.
+Mock 结果不能直接写死在控制器或主流程代码中，必须保留 AI 适配接口。
 
-Required abstraction:
+必须具备的抽象：
 
 - `AiReviewService.review(PullRequestSnapshot snapshot): ReviewResult`
 
-Phase 1 implementation:
+第一阶段实现：
 
 - `MockAiReviewService`
 
-Planned future implementation:
+后续扩展实现：
 
 - `RealAiReviewService`
 
-Requirements for the mock layer:
+对 Mock 层的要求：
 
-- Must be swappable through configuration
-- Must return stable structured JSON close to expected real model output
-- Must not return an arbitrary free-form paragraph
-- Must not hardcode secrets or model endpoints
+- 必须支持通过配置切换实现
+- 必须返回稳定的结构化 JSON
+- 数据结构应尽量接近真实模型输出
+- 不能只返回一段随意的自由文本
+- 不能硬编码 API Key、模型地址等敏感信息
 
-This allows the team to replace the AI provider later without changing orchestration or frontend contracts.
+这样后续切换真实模型时，不需要改动主流程和前端协议。
 
-## 11. GitHub Integration Rules
+## 11. GitHub 集成规则
 
-Phase 1 GitHub integration is real, not mocked.
+第一阶段 GitHub 数据必须真实获取，不能 Mock。
 
-Requirements:
+必须满足：
 
-- Support GitHub Pull Request URL parsing
-- Fetch PR metadata through GitHub API
-- Fetch changed files and patch diff through GitHub API
-- Return or persist `filename`, `status`, `additions`, `deletions`, `changes`, `patch`
-- Prefer GitHub token when configured
-- Allow public repository access without a token
-- Do not hardcode token or credentials
+- 支持解析 GitHub Pull Request 链接
+- 调用 GitHub API 获取 PR 基本信息
+- 调用 GitHub API 获取 changed files 和 patch diff
+- 返回或保存 `filename`、`status`、`additions`、`deletions`、`changes`、`patch`
+- 如果配置了 GitHub Token，则优先使用
+- 对公开仓库，允许无 Token 访问
+- 不能硬编码 Token 或凭据
 
-Failure cases that must be handled clearly:
+必须清晰处理以下失败场景：
 
-- invalid PR URL format
-- PR not found
-- repository not accessible
-- GitHub API authentication failure
-- GitHub API rate limiting
-- network or upstream API failure
+- PR 链接格式错误
+- PR 不存在
+- 仓库不可访问
+- GitHub API 鉴权失败
+- GitHub API 限流
+- 网络异常或上游接口失败
 
-If a file lacks `patch`, the system should keep processing the task instead of failing the whole review.
+如果某个文件没有 `patch`，系统应继续处理其他内容，而不是整个任务失败。
 
-## 12. Error Handling Strategy
+## 12. 错误处理策略
 
-Phase 1 should favor clear and user-visible failure states over sophisticated resilience mechanisms.
+第一阶段的目标是“失败清楚、页面可解释”，而不是过度设计复杂容错。
 
-Recommended behaviors:
+建议行为如下：
 
-- Invalid PR URL: fail fast with a clear validation message
-- PR missing / inaccessible: mark task `FAILED` and show a precise error
-- GitHub API failure: map common failure categories such as `401`, `403`, `404`, rate limit, and network failure
-- Mock AI failure: mark task `FAILED`
-- Missing single-file patch: tolerate and continue
+- PR 链接不合法：快速失败，并返回明确提示
+- PR 不存在或不可访问：任务标记为 `FAILED`，前端展示具体原因
+- GitHub API 失败：区分 `401`、`403`、`404`、限流、网络异常等常见情况
+- Mock AI 执行失败：任务标记为 `FAILED`
+- 单个文件缺少 `patch`：允许继续执行
 
-The frontend should distinguish:
+前端至少应区分：
 
-- input validation error
-- task running state
-- task success state
-- task failed state
+- 输入校验错误
+- 任务执行中
+- 任务成功
+- 任务失败
 
-## 13. Main-Branch Runnability Rules
+## 13. 主分支可运行策略
 
-To satisfy the competition process requirement, the main branch should remain runnable after every merged PR.
+为了满足比赛要求，主分支在每次合并后都必须保持可运行。
 
-Rules:
+建议约束如下：
 
-- Backend and frontend should be startable independently
-- The system should still work for public PRs without GitHub token configuration
-- The default AI provider in Phase 1 should be `mock`
-- The UI and README should clearly state that Phase 1 uses mock AI output with real GitHub data
+- 后端和前端都可以独立启动
+- 未配置 GitHub Token 时，公开 PR 仍可访问
+- 第一阶段默认 AI provider 为 `mock`
+- 页面和 README 中都应明确说明：当前阶段采用“真实 GitHub 数据 + Mock AI 分析”
 
-This keeps the project demonstrable even before real model integration lands.
+这样即使真实模型尚未接入，项目也始终可以演示。
 
-## 14. Testing Boundary for Phase 1
+## 14. 第一阶段测试边界
 
-Phase 1 testing should be meaningful but limited.
+第一阶段测试以“证明工程质量”和“保证主链路稳定”为目标，不追求一次性覆盖所有情况。
 
-Recommended backend unit tests:
+推荐后端单元测试：
 
-- GitHub PR URL parsing
-- `MockAiReviewService` output structure validation
-- basic `ReviewTask` state transition tests
+- GitHub PR URL 解析测试
+- `MockAiReviewService` 输出结构校验
+- `ReviewTask` 基础状态流转测试
 
-Recommended backend integration tests:
+推荐后端集成测试：
 
 - `POST /api/reviews`
 - `GET /api/reviews/{taskId}`
 
-Recommended frontend verification:
+推荐前端验证点：
 
-- PR URL submission flow
-- success-state rendering
-- failure-state rendering
+- PR 链接提交流程
+- 成功态结果展示
+- 失败态提示展示
 
-The goal is to prove the project is engineered, not to over-invest in exhaustive testing before the core workflow exists.
+这样既能体现工程规范，也不会在第一阶段过度投入测试成本。
 
-## 15. README Planning
+## 15. README 规划
 
-The README should explicitly include:
+`README` 应明确包含：
 
-- project background
-- core features
-- architecture overview
-- tech stack
-- startup instructions
-- configuration and environment variables
-- third-party dependencies and frameworks
-- current phase note: real GitHub fetch + mock AI analysis
-- development record / PR progression
+- 项目背景
+- 核心功能
+- 架构概览
+- 技术栈
+- 启动方式
+- 配置说明和环境变量
+- 第三方依赖与框架说明
+- 当前阶段说明：真实 GitHub 获取 + Mock AI 分析
+- 开发记录 / PR 计划演进
 
-The README is part of the judged artifact and should be treated as a first-class deliverable, not a late add-on.
+`README` 是比赛作品的一部分，不应在最后补写，而应作为持续维护的文档。
 
-## 16. AGENTS.md Planning
+## 16. AGENTS.md 规划
 
-The repository `AGENTS.md` should reinforce execution constraints for contributors or coding agents:
+仓库内的 `AGENTS.md` 应进一步约束协作者或编码代理：
 
-- one small feature per PR
-- main branch must stay runnable
-- no unrelated refactor
-- document new dependencies in README
-- no hardcoded secrets
-- keep AI abstraction isolated behind interface
-- Phase 1 GitHub data is real, AI output is mock
+- 每个 PR 只做一个小功能
+- 主分支始终保持可运行
+- 不做无关重构
+- 新增依赖必须更新 `README`
+- 禁止硬编码敏感信息
+- AI 逻辑必须通过接口抽象隔离
+- 第一阶段 GitHub 数据真实，AI 输出为 Mock
 
-It should also describe the expected backend package structure and major product flow so contributors make changes in the right layer.
+同时应说明推荐的后端包结构与主流程，避免后续代码落错层级。
 
-## 17. Suggested Early PR Sequence
+## 17. 首批 PR 顺序建议
 
-The first batch of PRs should optimize for visible progress, stable main branch, and easy review.
+第一批 PR 应优先体现“持续开发、结构清晰、每次都可运行”。
 
-Suggested sequence:
+推荐顺序如下：
 
-1. Repository bootstrap and documentation foundation
-2. Backend Spring Boot scaffold and basic health endpoint
-3. Frontend Vue/Vite scaffold and basic page shell
-4. Review task API contract and in-memory domain flow
-5. GitHub PR URL parser and GitHub metadata client
-6. Changed files + patch diff fetch flow
-7. AI abstraction and `MockAiReviewService`
-8. Structured review result page
-9. README enhancement and development record completion
+1. 仓库初始化与文档基础建设
+2. 后端 Spring Boot 脚手架与健康检查接口
+3. 前端 Vue/Vite 脚手架与基础页面壳
+4. ReviewTask 领域模型与基础接口契约
+5. GitHub PR URL 解析与 GitHub PR 基本信息获取
+6. changed files 和 patch diff 获取
+7. AI 抽象层与 `MockAiReviewService`
+8. 结构化 Review 结果展示页
+9. `README` 完善与开发记录补充
 
-Each PR should stay focused on one concern and remain mergeable on its own.
+每个 PR 都应保持范围单一、可独立合并、合并后主分支仍可运行。
 
-## 18. Non-Goals
+## 18. 非目标
 
-The following should not be attempted in Phase 1:
+第一阶段不应尝试以下内容：
 
-- full production-grade persistence design
-- model vendor optimization
-- automated review comment publishing
-- multi-platform repository support
-- advanced diff semantic chunking
+- 生产级完整持久化设计
+- 模型供应商能力对比和优化
+- 自动回写 GitHub Review 评论
+- 多平台代码托管支持
+- 高级 diff 语义切块
 
-These are valid future extensions but would reduce delivery quality if pulled into the first milestone.
+这些都可以留到后续阶段，否则会稀释第一阶段交付质量。
 
-## 19. Success Criteria for Phase 1
+## 19. 第一阶段完成标准
 
-Phase 1 is considered successful when:
+当满足以下条件时，可认为第一阶段达成：
 
-1. A public GitHub PR URL can be submitted
-2. The system fetches real PR metadata and changed files
-3. The system creates and processes a review task
-4. The system returns structured review data through the AI abstraction layer
-5. The frontend displays PR summary, risk level, high-risk issues, affected files, reasons, suggestions, and copyable review comments
-6. Mock AI can later be replaced with a real implementation without changing the main flow
+1. 用户可以提交公开 GitHub PR 链接
+2. 系统可以真实获取 PR 基本信息和变更文件
+3. 系统可以创建并处理 Review 任务
+4. 系统可以通过 AI 抽象层返回结构化评审结果
+5. 前端可以展示 PR 总结、风险等级、高风险问题、影响文件、原因、建议和可复制 Review 评论
+6. 后续可以在不改动主流程的前提下，将 Mock AI 替换为真实 AI 实现
