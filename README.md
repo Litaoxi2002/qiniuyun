@@ -10,7 +10,7 @@
 
 ## 当前阶段说明
 
-当前仓库已完成第一阶段文档基础、后端基础脚手架和 ReviewTask 基础接口，采用的产品策略是：
+当前仓库已完成第一阶段文档基础、前后端基础脚手架、ReviewTask 基础接口和 GitHub PR 基本信息获取，采用的产品策略是：
 
 - GitHub PR 数据真实获取
 - AI 分析结果先使用 Mock 输出
@@ -21,8 +21,8 @@
 
 说明：
 
-- 当前分支已经具备可运行的后端服务、基础 ReviewTask 接口和前端页面骨架。
-- GitHub PR 真实数据获取和 AI Mock 结构化结果接入会在后续 PR 中补齐。
+- 当前分支已经具备可运行的后端服务、基础 ReviewTask 接口、GitHub PR 基本信息获取能力和前端页面骨架。
+- GitHub changed files / patch diff 获取与 AI Mock 结构化结果接入会在后续 PR 中补齐。
 
 ## 项目目标
 
@@ -228,3 +228,4 @@ qiniuyun/
 - 完成后端 Spring Boot 脚手架和 `/api/health` 健康检查接口
 - 完成 `ReviewTask` 内存模型和 `POST /api/reviews`、`GET /api/reviews/{taskId}` 基础接口
 - 完成前端 Vue 3 + Vite + Element Plus 脚手架与页面骨架
+- 完成 GitHub PR URL 解析与 PR 基本信息真实获取

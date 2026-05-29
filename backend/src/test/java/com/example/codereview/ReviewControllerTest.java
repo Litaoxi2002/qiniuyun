@@ -1,12 +1,17 @@
 package com.example.codereview;
 
+import com.example.codereview.github.GitHubPullRequestClient;
+import com.example.codereview.github.GitHubPullRequestNotFoundException;
+import com.example.codereview.github.GitHubPullRequestSummary;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -20,8 +25,14 @@ class ReviewControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @MockitoBean
+    private GitHubPullRequestClient gitHubPullRequestClient;
+
     @Test
     void shouldCreateReviewTask() throws Exception {
+        when(gitHubPullRequestClient.fetchPullRequest("https://github.com/octocat/Hello-World/pull/1347"))
+                .thenReturn(samplePullRequestSummary());
+
         mockMvc.perform(post("/api/reviews")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -33,11 +44,18 @@ class ReviewControllerTest {
                 .andExpect(content().contentType("application/json"))
                 .andExpect(jsonPath("$.taskId").isString())
                 .andExpect(jsonPath("$.prUrl").value("https://github.com/octocat/Hello-World/pull/1347"))
-                .andExpect(jsonPath("$.status").value("PENDING"));
+                .andExpect(jsonPath("$.status").value("PENDING"))
+                .andExpect(jsonPath("$.pullRequest.owner").value("octocat"))
+                .andExpect(jsonPath("$.pullRequest.repo").value("Hello-World"))
+                .andExpect(jsonPath("$.pullRequest.number").value(1347))
+                .andExpect(jsonPath("$.pullRequest.title").value("Improve pull request coverage"));
     }
 
     @Test
     void shouldReturnCreatedReviewTaskById() throws Exception {
+        when(gitHubPullRequestClient.fetchPullRequest("https://github.com/octocat/Hello-World/pull/1347"))
+                .thenReturn(samplePullRequestSummary());
+
         String response = mockMvc.perform(post("/api/reviews")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -57,7 +75,10 @@ class ReviewControllerTest {
                 .andExpect(content().contentType("application/json"))
                 .andExpect(jsonPath("$.taskId").value(taskId))
                 .andExpect(jsonPath("$.prUrl").value("https://github.com/octocat/Hello-World/pull/1347"))
-                .andExpect(jsonPath("$.status").value("PENDING"));
+                .andExpect(jsonPath("$.status").value("PENDING"))
+                .andExpect(jsonPath("$.pullRequest.owner").value("octocat"))
+                .andExpect(jsonPath("$.pullRequest.repo").value("Hello-World"))
+                .andExpect(jsonPath("$.pullRequest.number").value(1347));
     }
 
     @Test
@@ -80,5 +101,53 @@ class ReviewControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentType("application/json"))
                 .andExpect(jsonPath("$.message").value("prUrl must not be blank"));
+    }
+
+    @Test
+    void shouldRejectUnsupportedPullRequestUrl() throws Exception {
+        when(gitHubPullRequestClient.fetchPullRequest("https://gitee.com/example/repo/pull/1"))
+                .thenThrow(new IllegalArgumentException("Only GitHub pull request URLs are supported"));
+
+        mockMvc.perform(post("/api/reviews")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "prUrl": "https://gitee.com/example/repo/pull/1"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType("application/json"))
+                .andExpect(jsonPath("$.message").value("Only GitHub pull request URLs are supported"));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenGitHubPullRequestDoesNotExist() throws Exception {
+        when(gitHubPullRequestClient.fetchPullRequest("https://github.com/octocat/Hello-World/pull/9999"))
+                .thenThrow(new GitHubPullRequestNotFoundException("GitHub pull request not found"));
+
+        mockMvc.perform(post("/api/reviews")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "prUrl": "https://github.com/octocat/Hello-World/pull/9999"
+                                }
+                                """))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType("application/json"))
+                .andExpect(jsonPath("$.message").value("GitHub pull request not found"));
+    }
+
+    private GitHubPullRequestSummary samplePullRequestSummary() {
+        return new GitHubPullRequestSummary(
+                "octocat",
+                "Hello-World",
+                1347,
+                "Improve pull request coverage",
+                "monalisa",
+                "open",
+                "main",
+                "feature/review-task",
+                "https://github.com/octocat/Hello-World/pull/1347"
+        );
     }
 }

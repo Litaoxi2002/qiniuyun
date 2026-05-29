@@ -3,6 +3,8 @@ package com.example.codereview.controller;
 import com.example.codereview.dto.CreateReviewRequest;
 import com.example.codereview.dto.ErrorResponse;
 import com.example.codereview.dto.ReviewTaskResponse;
+import com.example.codereview.github.GitHubPullRequestApiException;
+import com.example.codereview.github.GitHubPullRequestNotFoundException;
 import com.example.codereview.service.ReviewTaskService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,9 +32,20 @@ public class ReviewController {
                     .body(new ErrorResponse("prUrl must not be blank"));
         }
 
-        return ResponseEntity.ok(
-                ReviewTaskResponse.from(reviewTaskService.createTask(request.prUrl()))
-        );
+        try {
+            return ResponseEntity.ok(
+                    ReviewTaskResponse.from(reviewTaskService.createTask(request.prUrl()))
+            );
+        } catch (IllegalArgumentException exception) {
+            return ResponseEntity.badRequest()
+                    .body(new ErrorResponse(exception.getMessage()));
+        } catch (GitHubPullRequestNotFoundException exception) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ErrorResponse(exception.getMessage()));
+        } catch (GitHubPullRequestApiException exception) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                    .body(new ErrorResponse(exception.getMessage()));
+        }
     }
 
     @GetMapping("/{taskId}")
