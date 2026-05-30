@@ -8,8 +8,14 @@ const props = defineProps<{
   requestError: string | null;
 }>();
 
-const copiedCommentKey = ref<string | null>(null);
-let copiedResetTimer: ReturnType<typeof setTimeout> | null = null;
+const commentActionState = ref<{
+  key: string | null;
+  status: 'copied' | 'failed' | null;
+}>({
+  key: null,
+  status: null
+});
+let commentActionResetTimer: ReturnType<typeof setTimeout> | null = null;
 
 const reviewResult = computed(() => props.task?.reviewResult ?? null);
 const pullRequest = computed(() => props.task?.pullRequest ?? null);
@@ -149,25 +155,58 @@ function commentKey(comment: ReviewComment, index: number) {
 
 async function copyComment(comment: ReviewComment, index: number) {
   if (!navigator.clipboard?.writeText) {
+    setCommentActionState(comment, index, 'failed');
     return;
   }
 
-  await navigator.clipboard.writeText(buildCommentText(comment));
-  copiedCommentKey.value = commentKey(comment, index);
+  try {
+    await navigator.clipboard.writeText(buildCommentText(comment));
+    setCommentActionState(comment, index, 'copied');
+  } catch {
+    setCommentActionState(comment, index, 'failed');
+  }
+}
 
-  if (copiedResetTimer !== null) {
-    clearTimeout(copiedResetTimer);
+function setCommentActionState(
+  comment: ReviewComment,
+  index: number,
+  status: 'copied' | 'failed'
+) {
+  commentActionState.value = {
+    key: commentKey(comment, index),
+    status
+  };
+
+  if (commentActionResetTimer !== null) {
+    clearTimeout(commentActionResetTimer);
   }
 
-  copiedResetTimer = setTimeout(() => {
-    copiedCommentKey.value = null;
-    copiedResetTimer = null;
+  commentActionResetTimer = setTimeout(() => {
+    commentActionState.value = {
+      key: null,
+      status: null
+    };
+    commentActionResetTimer = null;
   }, 1800);
 }
 
+function commentButtonLabel(comment: ReviewComment, index: number) {
+  const key = commentKey(comment, index);
+
+  if (commentActionState.value.key !== key) {
+    return '复制评论';
+  }
+
+  if (commentActionState.value.status === 'failed') {
+    return '复制失败，请重试';
+  }
+
+  return '已复制';
+}
+
 onBeforeUnmount(() => {
-  if (copiedResetTimer !== null) {
-    clearTimeout(copiedResetTimer);
+  if (commentActionResetTimer !== null) {
+    clearTimeout(commentActionResetTimer);
   }
 });
 </script>
@@ -309,7 +348,7 @@ onBeforeUnmount(() => {
                     :data-testid="`copy-comment-${index}`"
                     @click="copyComment(comment, index)"
                   >
-                    {{ copiedCommentKey === commentKey(comment, index) ? '已复制' : '复制评论' }}
+                    {{ commentButtonLabel(comment, index) }}
                   </button>
                 </div>
                 <p>{{ comment.body }}</p>

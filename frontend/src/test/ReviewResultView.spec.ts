@@ -61,6 +61,29 @@ describe('ReviewResultView', () => {
     expect(wrapper.text()).toContain('GitHub pull request not found');
     expect(wrapper.text()).toContain('任务失败');
   });
+
+  it('shows retry feedback when clipboard write fails', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('clipboard denied'));
+    Object.assign(navigator, {
+      clipboard: {
+        writeText
+      }
+    });
+
+    const wrapper = mount(ReviewResultView, {
+      props: {
+        task: buildSuccessTask(),
+        loading: false,
+        requestError: null
+      }
+    });
+
+    await wrapper.find('[data-testid="copy-comment-0"]').trigger('click');
+    await Promise.resolve();
+
+    expect(writeText).toHaveBeenCalledTimes(1);
+    expect(wrapper.text()).toContain('复制失败，请重试');
+  });
 });
 
 function buildSuccessTask(): ReviewTaskResponse {
