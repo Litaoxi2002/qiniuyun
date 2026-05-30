@@ -84,18 +84,30 @@ const overviewDescription = computed(() => {
   }
 
   if (!props.task) {
-    return '提交 GitHub PR 链接后，这里会优先展示任务状态、总体风险和改动规模。';
+    return '先输入一个 GitHub PR 链接并创建任务，这里会优先展示任务状态、总体风险和改动规模。';
   }
 
   if (props.task.status === 'FAILED') {
     return props.task.errorMessage ?? '任务执行失败，请检查 GitHub PR 链接或后端日志。';
   }
 
-  if (props.loading || props.task.status === 'PENDING' || props.task.status === 'RUNNING') {
-    return '正在同步 GitHub PR 信息和 Mock Review 结果，请稍候刷新最新状态。';
+  if (props.task.status === 'PENDING') {
+    return '正在获取 GitHub PR 数据，请稍候查看任务状态和改动规模。';
+  }
+
+  if (props.loading || props.task.status === 'RUNNING') {
+    return '正在生成结构化 Review，请稍候查看风险等级和问题列表。';
   }
 
   return reviewResult.value?.summary ?? 'Review 已完成。';
+});
+
+const failureSuggestion = computed(() => {
+  if (props.task?.status !== 'FAILED' && !props.requestError) {
+    return null;
+  }
+
+  return '请检查 PR 链接格式，可优先尝试公开仓库的 Pull Request 后重试。';
 });
 
 function statusLabel(status: ReviewTaskResponse['status'] | null) {
@@ -357,6 +369,16 @@ onBeforeUnmount(() => {
           </section>
         </div>
       </template>
+
+      <section
+        v-else-if="failureSuggestion"
+        class="review-section review-section--compact review-section--support"
+      >
+        <div class="review-section__header">
+          <h3>下一步建议</h3>
+          <p>{{ failureSuggestion }}</p>
+        </div>
+      </section>
     </div>
   </section>
 </template>

@@ -86,6 +86,58 @@ body {
   color: #52637f;
 }
 
+.create-guidance {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 22px;
+  padding: 18px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #f8fbff 0%, #eef4ff 100%);
+  border: 1px solid rgba(79, 121, 215, 0.14);
+}
+
+.create-guidance__text,
+.create-hints p {
+  margin: 0;
+  color: #50627d;
+  line-height: 1.65;
+}
+
+.demo-button {
+  justify-self: start;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(31, 87, 204, 0.1);
+  color: #1f57cc;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 120ms ease, transform 120ms ease;
+}
+
+.demo-button:hover {
+  background: rgba(31, 87, 204, 0.16);
+  transform: translateY(-1px);
+}
+
+.demo-button:focus-visible {
+  outline: 3px solid rgba(31, 87, 204, 0.2);
+  outline-offset: 2px;
+}
+
+.create-hints {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.create-hints__message {
+  color: #1f57cc;
+  font-weight: 600;
+}
+
 .review-layout {
   display: grid;
   gap: 20px;
@@ -350,6 +402,10 @@ body {
 
 .review-section--compact {
   height: 100%;
+}
+
+.review-section--support {
+  background: linear-gradient(180deg, #f8fbff 0%, #eef4ff 100%);
 }
 
 .file-list {
