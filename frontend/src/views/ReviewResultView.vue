@@ -59,7 +59,7 @@ const highRiskIssues = computed(() => reviewResult.value?.highRiskIssues ?? []);
 const prioritizedFiles = computed(() => {
   const filenames = [
     ...highRiskIssues.value.map((issue) => issue.filename),
-    ...(reviewResult.value?.affectedFiles ?? [])
+    ...reviewComments.value.map((comment) => comment.filename)
   ].filter(Boolean);
 
   return [...new Set(filenames)];

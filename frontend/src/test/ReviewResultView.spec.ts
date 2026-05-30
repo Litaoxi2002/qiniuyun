@@ -32,6 +32,7 @@ describe('ReviewResultView', () => {
     expect(wrapper.text()).toContain('Additional regression scenario needs verification');
     expect(wrapper.text()).toContain('优先关注文件');
     expect(wrapper.text()).toContain('基于结构化结果和变更上下文');
+    expect(wrapper.text()).not.toContain('docs/phase1-notes.md');
     expect(wrapper.findAll('button')).toHaveLength(2);
 
     await wrapper.find('[data-testid="copy-comment-0"]').trigger('click');
@@ -171,7 +172,8 @@ function buildSuccessTask(): ReviewTaskResponse {
       ],
       affectedFiles: [
         'backend/src/main/java/com/example/codereview/controller/ReviewController.java',
-        'backend/src/test/java/com/example/codereview/ReviewControllerTest.java'
+        'backend/src/test/java/com/example/codereview/ReviewControllerTest.java',
+        'docs/phase1-notes.md'
       ],
       reviewComments: [
         {
