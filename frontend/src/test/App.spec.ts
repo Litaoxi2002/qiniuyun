@@ -251,7 +251,7 @@ describe('App', () => {
     await wrapper.get('[data-testid="fill-demo-pr"]').trigger('click');
 
     expect((wrapper.get('input').element as HTMLInputElement).value).toBe(
-      'https://github.com/octocat/Hello-World/pull/1347'
+      'https://github.com/octocat/Hello-World/pull/9627'
     );
     expect(wrapper.text()).toContain('推荐演示用的公开 GitHub PR');
   });

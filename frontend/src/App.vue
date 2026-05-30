@@ -5,7 +5,7 @@ import type { ReviewTaskResponse } from './types/review';
 import ReviewCreateView from './views/ReviewCreateView.vue';
 import ReviewResultView from './views/ReviewResultView.vue';
 
-const DEMO_PR_URL = 'https://github.com/octocat/Hello-World/pull/1347';
+const DEMO_PR_URL = 'https://github.com/octocat/Hello-World/pull/9627';
 const prUrl = ref('');
 const task = ref<ReviewTaskResponse | null>(null);
 const submitting = ref(false);
