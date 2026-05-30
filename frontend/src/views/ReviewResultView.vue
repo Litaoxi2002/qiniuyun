@@ -103,12 +103,48 @@ const overviewDescription = computed(() => {
 });
 
 const failureSuggestion = computed(() => {
-  if (props.task?.status !== 'FAILED' && !props.requestError) {
+  const message = props.requestError ?? props.task?.errorMessage ?? null;
+
+  if (props.task?.status !== 'FAILED' && !message) {
     return null;
   }
 
-  return '请检查 PR 链接格式，可优先尝试公开仓库的 Pull Request 后重试。';
+  return buildFailureSuggestion(message);
 });
+
+function buildFailureSuggestion(message: string | null) {
+  const normalizedMessage = message?.toLowerCase() ?? '';
+
+  if (
+    normalizedMessage.includes('only github pull request urls are supported')
+    || normalizedMessage.includes('prurl must not be blank')
+  ) {
+    return '请检查 PR 链接格式，并优先尝试公开仓库的 Pull Request 后重试。';
+  }
+
+  if (normalizedMessage.includes('pull request not found')) {
+    return '请确认该 PR 仍然存在，并检查仓库或 PR 编号是否正确。';
+  }
+
+  if (
+    normalizedMessage.includes('token is invalid')
+    || normalizedMessage.includes('missing required access')
+    || normalizedMessage.includes('forbidden')
+    || normalizedMessage.includes('rate limited')
+  ) {
+    return '请检查 GitHub Token 权限或访问频率，也可以先用公开仓库 PR 验证当前链路。';
+  }
+
+  if (
+    normalizedMessage.includes('network')
+    || normalizedMessage.includes('request failed')
+    || normalizedMessage.includes('请求失败')
+  ) {
+    return '请检查后端服务或网络连接，确认服务可访问后再稍后重试。';
+  }
+
+  return '请根据错误信息检查 PR 链接、访问权限或网络状态后重试。';
+}
 
 function statusLabel(status: ReviewTaskResponse['status'] | null) {
   switch (status) {
