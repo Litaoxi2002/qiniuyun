@@ -5,6 +5,7 @@ import type { ReviewTaskResponse } from './types/review';
 import ReviewCreateView from './views/ReviewCreateView.vue';
 import ReviewResultView from './views/ReviewResultView.vue';
 
+const DEMO_PR_URL = 'https://github.com/octocat/Hello-World/pull/1347';
 const prUrl = ref('');
 const task = ref<ReviewTaskResponse | null>(null);
 const submitting = ref(false);
@@ -14,6 +15,13 @@ const activeTaskId = ref<string | null>(null);
 let pollTimer: ReturnType<typeof setTimeout> | null = null;
 
 const loading = computed(() => submitting.value || polling.value);
+const createHelperMessage = computed(() => {
+  if (!prUrl.value.trim()) {
+    return '先输入一个 GitHub PR 链接并创建任务，或直接填充示例 PR 开始演示。';
+  }
+
+  return null;
+});
 
 async function submitReviewTask() {
   if (!prUrl.value.trim()) {
@@ -93,6 +101,11 @@ function stopPolling() {
   clearPollTimer();
 }
 
+function fillDemoPr() {
+  prUrl.value = DEMO_PR_URL;
+  requestError.value = null;
+}
+
 function toErrorMessage(error: unknown) {
   if (error instanceof Error && error.message) {
     return error.message;
@@ -122,7 +135,10 @@ onBeforeUnmount(() => {
       <ReviewCreateView
         v-model:pr-url="prUrl"
         :submitting="submitting"
+        :helper-message="createHelperMessage"
+        :demo-pr-url="DEMO_PR_URL"
         @submit="submitReviewTask"
+        @fill-demo="fillDemoPr"
       />
       <ReviewResultView
         :task="task"

@@ -98,7 +98,7 @@ describe('App', () => {
     });
 
     await wrapper.get('input').setValue('https://github.com/octocat/Hello-World/pull/1347');
-    await wrapper.get('button').trigger('click');
+    await wrapper.get('[data-testid="submit-review-task"]').trigger('click');
     await flushPromises();
     await vi.runAllTimersAsync();
     await flushPromises();
@@ -144,7 +144,7 @@ describe('App', () => {
     });
 
     await wrapper.get('input').setValue('https://github.com/octocat/Hello-World/pull/9999');
-    await wrapper.get('button').trigger('click');
+    await wrapper.get('[data-testid="submit-review-task"]').trigger('click');
     await flushPromises();
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -191,13 +191,13 @@ describe('App', () => {
     });
 
     await wrapper.get('input').setValue('https://github.com/octocat/Hello-World/pull/1347');
-    await wrapper.get('button').trigger('click');
+    await wrapper.get('[data-testid="submit-review-task"]').trigger('click');
     await flushPromises();
     await vi.runAllTimersAsync();
     await flushPromises();
 
     await wrapper.get('input').setValue('https://github.com/octocat/Hello-World/pull/9999');
-    await wrapper.get('button').trigger('click');
+    await wrapper.get('[data-testid="submit-review-task"]').trigger('click');
     await flushPromises();
 
     expect(wrapper.text()).toContain('GitHub pull request not found');
@@ -235,6 +235,100 @@ describe('App', () => {
     expect(wrapper.text()).not.toContain('Improve pull request coverage');
     expect(wrapper.text()).not.toContain('stale result');
   });
+
+  it('fills the input with a recommended demo PR when the example button is clicked', async () => {
+    const wrapper = mount(App, {
+      global: {
+        components: {
+          ElButton,
+          ElForm,
+          ElFormItem,
+          ElInput
+        }
+      }
+    });
+
+    await wrapper.get('[data-testid="fill-demo-pr"]').trigger('click');
+
+    expect((wrapper.get('input').element as HTMLInputElement).value).toBe(
+      'https://github.com/octocat/Hello-World/pull/1347'
+    );
+    expect(wrapper.text()).toContain('推荐演示用的公开 GitHub PR');
+  });
+
+  it('shows stronger empty-state guidance before the first task is created', () => {
+    const wrapper = mount(App, {
+      global: {
+        components: {
+          ElButton,
+          ElForm,
+          ElFormItem,
+          ElInput
+        }
+      }
+    });
+
+    expect(wrapper.text()).toContain('填充示例 PR');
+    expect(wrapper.text()).toContain('当前阶段使用真实 GitHub 数据 + Mock AI 结果');
+    expect(wrapper.text()).toContain('先输入一个 GitHub PR 链接并创建任务');
+  });
+
+  it('shows next-step guidance when the review task fails', async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({
+        taskId: 'task-003',
+        prUrl: 'https://github.com/octocat/Hello-World/pull/404',
+        status: 'FAILED',
+        pullRequest: null,
+        reviewResult: null,
+        errorMessage: 'GitHub pull request not found'
+      }));
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    const wrapper = mount(App, {
+      global: {
+        components: {
+          ElButton,
+          ElForm,
+          ElFormItem,
+          ElInput
+        }
+      }
+    });
+
+    await wrapper.get('input').setValue('https://github.com/octocat/Hello-World/pull/404');
+    await wrapper.get('[data-testid="submit-review-task"]').trigger('click');
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('请确认该 PR 仍然存在');
+    expect(wrapper.text()).toContain('仓库或 PR 编号是否正确');
+  });
+
+  it('shows request retry guidance when task creation fails before a task is created', async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(errorResponse('请求失败，请稍后重试'));
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    const wrapper = mount(App, {
+      global: {
+        components: {
+          ElButton,
+          ElForm,
+          ElFormItem,
+          ElInput
+        }
+      }
+    });
+
+    await wrapper.get('input').setValue('https://github.com/octocat/Hello-World/pull/404');
+    await wrapper.get('[data-testid="submit-review-task"]').trigger('click');
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('请检查后端服务或网络连接');
+    expect(wrapper.text()).toContain('稍后重试');
+  });
 });
 
 type MockJsonResponse = Pick<Response, 'ok' | 'json'>;
@@ -243,5 +337,12 @@ function jsonResponse(payload: unknown): MockJsonResponse {
   return {
     ok: true,
     json: async () => payload
+  };
+}
+
+function errorResponse(message: string): MockJsonResponse {
+  return {
+    ok: false,
+    json: async () => ({ message })
   };
 }
