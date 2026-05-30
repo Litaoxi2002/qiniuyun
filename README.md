@@ -220,6 +220,7 @@ qiniuyun/
 
 - [录屏讲解稿](docs/project/2026-05-30-demo-script.md)
 - [录屏前检查清单](docs/project/2026-05-30-demo-checklist.md)
+- [第一阶段交付总结](docs/project/2026-05-30-phase1-delivery-summary.md)
 
 ## 第三方依赖与框架说明
 
