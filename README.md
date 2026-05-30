@@ -165,6 +165,7 @@ qiniuyun/
 3. 打开前端开发地址
    - 默认是 `http://localhost:5173`
 4. 输入一个公开 GitHub PR 链接，或直接点击“填充示例 PR”
+   - 当前推荐演示链接：`https://github.com/octocat/Hello-World/pull/9627`
 
 推荐本地验证命令：
 
