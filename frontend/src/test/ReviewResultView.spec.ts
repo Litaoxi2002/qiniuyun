@@ -30,6 +30,8 @@ describe('ReviewResultView', () => {
     expect(wrapper.text()).toContain('-1');
     expect(wrapper.text()).toContain('Controller contract change needs downstream verification');
     expect(wrapper.text()).toContain('Additional regression scenario needs verification');
+    expect(wrapper.text()).toContain('优先关注文件');
+    expect(wrapper.text()).toContain('基于结构化结果和变更上下文');
     expect(wrapper.findAll('button')).toHaveLength(2);
 
     await wrapper.find('[data-testid="copy-comment-0"]').trigger('click');
@@ -83,6 +85,31 @@ describe('ReviewResultView', () => {
 
     expect(writeText).toHaveBeenCalledTimes(1);
     expect(wrapper.text()).toContain('复制失败，请重试');
+  });
+
+  it('falls back to document copy when clipboard api is unavailable', async () => {
+    Object.assign(navigator, {
+      clipboard: undefined
+    });
+
+    const execCommand = vi.fn().mockReturnValue(true);
+    Object.defineProperty(document, 'execCommand', {
+      value: execCommand,
+      configurable: true
+    });
+
+    const wrapper = mount(ReviewResultView, {
+      props: {
+        task: buildSuccessTask(),
+        loading: false,
+        requestError: null
+      }
+    });
+
+    await wrapper.find('[data-testid="copy-comment-0"]').trigger('click');
+
+    expect(execCommand).toHaveBeenCalledWith('copy');
+    expect(wrapper.text()).toContain('已复制');
   });
 });
 

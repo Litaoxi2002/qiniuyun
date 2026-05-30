@@ -248,7 +248,7 @@ body {
 
 .overview-main {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
   align-items: stretch;
 }
@@ -277,12 +277,15 @@ body {
 
 .overview-main__summary h4 {
   margin: 0 0 10px;
-  font-size: 26px;
-  line-height: 1.2;
+  font-size: clamp(24px, 4vw, 34px);
+  line-height: 1.18;
+  word-break: break-word;
 }
 
 .overview-main__meta {
   font-size: 14px;
+  line-height: 1.75;
+  word-break: break-word;
 }
 
 .overview-metrics {
@@ -353,6 +356,7 @@ body {
   font-size: 13px;
   font-weight: 700;
   line-height: 1.5;
+  word-break: break-word;
 }
 
 .issue-card__header h4 {
@@ -452,6 +456,7 @@ body {
   gap: 14px;
   align-items: flex-start;
   margin-bottom: 12px;
+  flex-wrap: wrap;
 }
 
 .comment-card p {

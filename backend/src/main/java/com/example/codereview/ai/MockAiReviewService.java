@@ -3,6 +3,7 @@ package com.example.codereview.ai;
 import com.example.codereview.github.GitHubPullRequestFile;
 import com.example.codereview.github.GitHubPullRequestSummary;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class MockAiReviewService implements AiReviewService {
@@ -25,22 +26,86 @@ public class MockAiReviewService implements AiReviewService {
                 "PR \"" + pullRequestSummary.title() + "\" changes " + changedFiles
                         + " files with " + additions + " additions and " + formatDeletionCount(deletions) + ".",
                 pattern.riskLevel(),
-                List.of(new ReviewIssue(
-                        pattern.title(),
-                        pattern.riskLevel(),
-                        primaryFilename,
-                        pattern.problem(),
-                        pattern.reason(),
-                        pattern.suggestion()
-                )),
+                buildIssues(pullRequestSummary.files(), pattern, primaryFilename),
                 pullRequestSummary.files().stream()
                         .map(GitHubPullRequestFile::filename)
                         .toList(),
-                List.of(new ReviewComment(
-                        primaryFilename,
-                        pattern.comment()
-                ))
+                buildComments(pullRequestSummary.files(), pattern, primaryFilename)
         );
+    }
+
+    private List<ReviewIssue> buildIssues(
+            List<GitHubPullRequestFile> files,
+            MockReviewPattern pattern,
+            String primaryFilename
+    ) {
+        List<ReviewIssue> issues = new ArrayList<>();
+        issues.add(new ReviewIssue(
+                pattern.title(),
+                pattern.riskLevel(),
+                primaryFilename,
+                pattern.problem(),
+                pattern.reason(),
+                pattern.suggestion()
+        ));
+
+        files.stream()
+                .map(GitHubPullRequestFile::filename)
+                .filter(filename -> !filename.equals(primaryFilename))
+                .findFirst()
+                .ifPresent(filename -> issues.add(new ReviewIssue(
+                        "Secondary file change still needs consistency review",
+                        RiskLevel.MEDIUM,
+                        filename,
+                        "Related supporting files changed alongside the primary review focus.",
+                        "The PR spans more than one file, so regressions can come from helper code, styling, or linked tests drifting away from the main behavior change.",
+                        "Check this secondary file against the primary change and confirm naming, state handling, and related assertions still match."
+                )));
+
+        files.stream()
+                .filter(file -> file.patch() == null || file.patch().isBlank())
+                .findFirst()
+                .ifPresent(file -> issues.add(new ReviewIssue(
+                        "Diff patch unavailable requires manual verification",
+                        RiskLevel.MEDIUM,
+                        file.filename(),
+                        "The GitHub API did not return inline patch content for this file.",
+                        "Without patch details, the structured review can summarize risk but cannot inspect the exact changed lines from the API response.",
+                        "Open the original PR diff for this file and manually verify the full change before making the final review decision."
+                )));
+
+        return issues;
+    }
+
+    private List<ReviewComment> buildComments(
+            List<GitHubPullRequestFile> files,
+            MockReviewPattern pattern,
+            String primaryFilename
+    ) {
+        List<ReviewComment> comments = new ArrayList<>();
+        comments.add(new ReviewComment(
+                primaryFilename,
+                pattern.comment()
+        ));
+
+        files.stream()
+                .map(GitHubPullRequestFile::filename)
+                .filter(filename -> !filename.equals(primaryFilename))
+                .findFirst()
+                .ifPresent(filename -> comments.add(new ReviewComment(
+                        filename,
+                        "Please compare this secondary file with the main change and confirm styles, states, or helper logic still stay consistent."
+                )));
+
+        files.stream()
+                .filter(file -> file.patch() == null || file.patch().isBlank())
+                .findFirst()
+                .ifPresent(file -> comments.add(new ReviewComment(
+                        file.filename(),
+                        "Patch 内容当前不可用，请在 GitHub 原始 PR 页面中补查完整文件差异后再决定是否放行。"
+                )));
+
+        return comments;
     }
 
     private MockReviewPattern selectPattern(List<GitHubPullRequestFile> files) {

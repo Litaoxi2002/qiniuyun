@@ -64,7 +64,7 @@
   - PR 总结
   - 总体风险等级
   - 高风险问题列表
-  - 影响文件
+  - 优先关注文件
   - 问题原因
   - 修改建议
   - 可复制 Review 评论
@@ -112,11 +112,11 @@
 3. 打开 `http://localhost:5173`
 4. 点击“填充示例 PR”
 5. 创建任务并等待结果页完成加载
-6. 展示风险总览、高风险问题、影响文件和可复制 Review 评论
+6. 展示风险总览、高风险问题、优先关注文件和可复制 Review 评论
 
 推荐演示链接：
 
-- `https://github.com/octocat/Hello-World/pull/9627`
+- `https://github.com/vuejs/pinia/pull/3126`
 
 ## 当前阶段未完成项
 
