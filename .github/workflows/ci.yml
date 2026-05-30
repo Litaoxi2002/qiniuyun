@@ -49,8 +49,10 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Enable Corepack
-        run: corepack enable
+      - name: Enable pnpm 10
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.15.0 --activate
 
       - name: Install frontend dependencies
         run: pnpm install --frozen-lockfile
