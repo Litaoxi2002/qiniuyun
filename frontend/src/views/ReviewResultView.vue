@@ -56,7 +56,14 @@ const branchFlow = computed(() => {
 
 const reviewComments = computed(() => reviewResult.value?.reviewComments ?? []);
 const highRiskIssues = computed(() => reviewResult.value?.highRiskIssues ?? []);
-const affectedFiles = computed(() => reviewResult.value?.affectedFiles ?? []);
+const prioritizedFiles = computed(() => {
+  const filenames = [
+    ...highRiskIssues.value.map((issue) => issue.filename),
+    ...reviewComments.value.map((comment) => comment.filename)
+  ].filter(Boolean);
+
+  return [...new Set(filenames)];
+});
 
 const overviewTitle = computed(() => {
   if (props.requestError) {
@@ -202,16 +209,39 @@ function commentKey(comment: ReviewComment, index: number) {
 }
 
 async function copyComment(comment: ReviewComment, index: number) {
-  if (!navigator.clipboard?.writeText) {
-    setCommentActionState(comment, index, 'failed');
-    return;
+  const text = buildCommentText(comment);
+
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCommentActionState(comment, index, 'copied');
+      return;
+    } catch {
+      // Fall through to the document copy fallback below.
+    }
   }
 
+  setCommentActionState(comment, index, fallbackCopyText(text) ? 'copied' : 'failed');
+}
+
+function fallbackCopyText(text: string) {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', 'true');
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  textarea.style.pointerEvents = 'none';
+
+  document.body.appendChild(textarea);
+  textarea.focus();
+  textarea.select();
+
   try {
-    await navigator.clipboard.writeText(buildCommentText(comment));
-    setCommentActionState(comment, index, 'copied');
+    return document.execCommand('copy');
   } catch {
-    setCommentActionState(comment, index, 'failed');
+    return false;
+  } finally {
+    textarea.remove();
   }
 }
 
@@ -364,12 +394,12 @@ onBeforeUnmount(() => {
         <div class="detail-grid">
           <section class="review-section review-section--compact">
             <div class="review-section__header">
-              <h3>影响文件</h3>
-              <p>按结构化结果给出优先关注的文件集合。</p>
+              <h3>优先关注文件</h3>
+              <p>基于结构化结果和变更上下文给出建议优先审阅的文件。</p>
             </div>
 
             <ul class="file-list">
-              <li v-for="filename in affectedFiles" :key="filename">
+              <li v-for="filename in prioritizedFiles" :key="filename">
                 <span class="file-list__dot" />
                 <code>{{ filename }}</code>
               </li>
