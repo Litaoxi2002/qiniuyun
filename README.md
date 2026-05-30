@@ -21,9 +21,9 @@
 
 说明：
 
-- 当前分支已经具备可运行的后端服务、基础 ReviewTask 接口、GitHub PR 基本信息与变更文件 diff 获取能力、Mock AI 结构化结果输出，以及前端真实接口联调能力。
-- 当前正在继续打磨前端结果页展示层，突出风险总览、高风险问题和可复制 Review 评论。
+- 当前主分支已经具备可运行的后端服务、基础 ReviewTask 接口、GitHub PR 基本信息与变更文件 diff 获取能力、Mock AI 结构化结果输出，以及前端真实接口联调能力。
 - 当前前端已补充示例 PR 填充、空状态引导和失败态下一步建议，提升演示体验。
+- 当前本地开发通过 Vite `/api` 代理转发到后端 Spring Boot 服务，便于直接演示完整主链路。
 - 真实大模型 API 接入会在后续 PR 中补齐。
 
 ## 项目目标
@@ -149,51 +149,70 @@ qiniuyun/
 
 当前状态：
 
-- 后端 Spring Boot 基础脚手架已完成
-- 前端 Vue 3 + Vite 基础页面壳已完成
+- 后端 Spring Boot 服务可运行
+- 前端 Vue 3 + Vite 页面可运行
+- 本地开发默认通过 Vite 代理将 `/api/*` 请求转发到 `http://localhost:8080`
 
-当前可用启动方式：
+推荐本地启动顺序：
 
-- 后端测试：
+1. 启动后端
+   - `cd backend`
+   - `mvn "-Dmaven.repo.local=.m2/repository" spring-boot:run`
+2. 启动前端
+   - `cd frontend`
+   - `corepack pnpm install`
+   - `corepack pnpm dev`
+3. 打开前端开发地址
+   - 默认是 `http://localhost:5173`
+4. 输入一个公开 GitHub PR 链接，或直接点击“填充示例 PR”
+
+推荐本地验证命令：
+
+- 后端测试
   - `cd backend`
   - `mvn "-Dmaven.repo.local=.m2/repository" test`
-- 后端启动：
-  - `cd backend`
-  - `mvn "-Dmaven.repo.local=.m2/repository" spring-boot:run`
-- 当前已提供的后端接口：
-  - `GET /api/health`
-  - `POST /api/reviews`
-  - `GET /api/reviews/{taskId}`
-- 当前 `POST /api/reviews`、`GET /api/reviews/{taskId}` 返回的 PR 数据已包含：
-  - 基本信息
-  - `changedFiles`
-  - 每个文件的 `filename`、`status`、`additions`、`deletions`、`changes`、`patch`
-- 当前 `POST /api/reviews`、`GET /api/reviews/{taskId}` 返回的评审结果已包含：
-  - `summary`
-  - `overallRiskLevel`
-  - `highRiskIssues`
-  - `affectedFiles`
-  - `reviewComments`
-- 前端安装依赖：
-  - `cd frontend`
-  - `corepack pnpm install`
-- 前端测试：
+- 前端测试
   - `cd frontend`
   - `corepack pnpm test`
-- 前端启动：
+- 前端构建
   - `cd frontend`
-  - `corepack pnpm dev`
-- 当前前端已支持：
-  - 提交 GitHub PR 链接创建任务
-  - 一键填充推荐演示用的公开 GitHub PR
-  - 根据任务状态展示加载中、成功和失败结果
-  - 展示输入规则、当前阶段说明以及首次使用引导
-  - 展示风险总览区，包括任务状态、总体风险、仓库与分支信息、变更文件数和增删行统计
-  - 展示高风险问题列表、影响文件和可复制 Review 评论
+  - `corepack pnpm build`
 
-后续计划中的启动方式：
+当前已提供的后端接口：
 
-- 前端展示层打磨和演示流程优化
+- `GET /api/health`
+- `POST /api/reviews`
+- `GET /api/reviews/{taskId}`
+
+当前 `POST /api/reviews`、`GET /api/reviews/{taskId}` 返回的 PR 数据已包含：
+
+- 基本信息
+- `changedFiles`
+- 每个文件的 `filename`、`status`、`additions`、`deletions`、`changes`、`patch`
+
+当前 `POST /api/reviews`、`GET /api/reviews/{taskId}` 返回的评审结果已包含：
+
+- `summary`
+- `overallRiskLevel`
+- `highRiskIssues`
+- `affectedFiles`
+- `reviewComments`
+
+当前前端已支持：
+
+- 提交 GitHub PR 链接创建任务
+- 一键填充推荐演示用的公开 GitHub PR
+- 根据任务状态展示加载中、成功和失败结果
+- 展示输入规则、当前阶段说明以及首次使用引导
+- 展示风险总览区，包括任务状态、总体风险、仓库与分支信息、变更文件数和增删行统计
+- 展示高风险问题列表、影响文件和可复制 Review 评论
+
+演示建议：
+
+1. 先启动后端，再启动前端
+2. 在创建页点击“填充示例 PR”，快速进入完整链路
+3. 重点展示结果页顶部的风险总览、高风险问题列表和可复制 Review 评论
+4. 如果 GitHub 返回失败，可用失败态说明当前已经区分 PR 不存在、权限/限流和请求异常等场景
 
 ## 第三方依赖与框架说明
 
