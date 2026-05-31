@@ -91,7 +91,7 @@
 
 ```text
 qiniuyun/
-  .github/
+  .github/     CI
   backend/     后端服务
   frontend/    前端应用
   docs/        设计文档、PR 计划、开发记录
