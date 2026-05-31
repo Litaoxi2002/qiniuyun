@@ -94,8 +94,6 @@ qiniuyun/
   backend/     后端服务
   frontend/    前端应用
   docs/        设计文档、PR 计划、开发记录
-  sql/         初始化脚本
-  scripts/     本地脚本
   README.md
   AGENTS.md
   .gitignore
