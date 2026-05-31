@@ -8,6 +8,11 @@
 
 当前比赛目标不仅是实现功能，还要通过持续 PR 的方式体现工程规范、代码质量和开发过程透明度。
 
+## 演示demo视频链接
+
+通过网盘分享的文件：演示demo.mp4
+链接: https://pan.baidu.com/s/1uIIAtK_51DC1MgS-L0nfow?pwd=qmzr 提取码: qmzr
+
 ## 当前阶段说明
 
 当前仓库已完成第一阶段文档基础、前后端基础脚手架、ReviewTask 基础接口，以及 GitHub PR 基本信息、changed files、patch diff 的真实获取和 Mock AI 结构化评审输出，采用的产品策略是：
