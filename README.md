@@ -216,10 +216,8 @@ qiniuyun/
 3. 重点展示结果页顶部的风险总览、高风险问题列表和可复制 Review 评论
 4. 如果 GitHub 返回失败，可用失败态说明当前已经区分 PR 不存在、权限/限流和请求异常等场景
 
-录屏演示资料：
+补充资料：
 
-- [录屏讲解稿](docs/project/2026-05-30-demo-script.md)
-- [录屏前检查清单](docs/project/2026-05-30-demo-checklist.md)
 - [第一阶段交付总结](docs/project/2026-05-30-phase1-delivery-summary.md)
 
 ## 第三方依赖与框架说明
